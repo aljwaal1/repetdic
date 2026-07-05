@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>كلماتي الإنجليزية للأطفال</title>
+  <meta name="theme-color" content="#7dd3fc" />
+  <style>
+    :root{
+      --bg1:#ecfeff;--bg2:#fff7ed;--card:#ffffff;--ink:#123047;--muted:#5b7083;
+      --blue:#0ea5e9;--pink:#f472b6;--green:#22c55e;--orange:#fb923c;--purple:#a78bfa;
+      --shadow:0 18px 50px rgba(14,165,233,.16);--radius:28px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at top left,#d8b4fe55,transparent 30%),linear-gradient(135deg,var(--bg1),var(--bg2));min-height:100vh;overflow-x:hidden}
+    .app{max-width:940px;margin:auto;padding:18px 14px 26px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .brand{display:flex;align-items:center;gap:10px}.logo{width:56px;height:56px;border-radius:22px;background:linear-gradient(135deg,#38bdf8,#f9a8d4);display:grid;place-items:center;font-size:30px;box-shadow:var(--shadow)}
+    h1{font-size:clamp(22px,6vw,38px);margin:0}.subtitle{margin:3px 0 0;color:var(--muted);font-size:15px}.pill{background:#fff;border:2px solid #bae6fd;border-radius:999px;padding:9px 13px;font-weight:800;color:#0369a1;box-shadow:0 8px 20px rgba(0,0,0,.06);white-space:nowrap}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.tab{border:0;border-radius:20px;padding:13px 8px;font-weight:900;font-size:16px;background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.07);cursor:pointer}.tab.active{background:linear-gradient(135deg,#38bdf8,#a78bfa);color:#fff}
+    .panel{background:rgba(255,255,255,.76);border:1px solid rgba(255,255,255,.9);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+    .learn{display:grid;grid-template-columns:1fr;gap:14px}.imageBox{min-height:245px;border-radius:30px;background:linear-gradient(135deg,#e0f2fe,#fdf2f8);display:grid;place-items:center;position:relative;overflow:hidden;border:4px solid #fff}.bigEmoji{font-size:138px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.10));animation:float 2.8s ease-in-out infinite}.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff 0 3px,transparent 4px);background-size:52px 52px;opacity:.55}@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+    .wordCard{text-align:center;background:#fff;border-radius:26px;padding:16px;border:3px solid #e0f2fe}.en{direction:ltr;font-size:clamp(42px,12vw,72px);font-weight:1000;letter-spacing:.5px;margin:0;color:#075985}.ar{font-size:clamp(28px,8vw,44px);font-weight:1000;margin:6px 0;color:#9d174d}.hint{color:var(--muted);font-weight:700;margin:8px 0 0}.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.btn{border:0;border-radius:22px;padding:15px 10px;font-size:18px;font-weight:1000;cursor:pointer;color:#fff;box-shadow:0 10px 22px rgba(0,0,0,.12)}.btn:active{transform:scale(.98)}.blue{background:linear-gradient(135deg,#0284c7,#38bdf8)}.pink{background:linear-gradient(135deg,#db2777,#f9a8d4)}.green{background:linear-gradient(135deg,#16a34a,#86efac)}.orange{background:linear-gradient(135deg,#ea580c,#fdba74)}.purple{background:linear-gradient(135deg,#7c3aed,#c4b5fd)}.navBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.small{font-size:16px;padding:13px;background:#fff;color:var(--ink);border:2px solid #dbeafe;box-shadow:none}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.mini{background:#fff;border-radius:24px;padding:12px;text-align:center;border:3px solid transparent;box-shadow:0 8px 22px rgba(0,0,0,.06);cursor:pointer}.mini.active{border-color:#38bdf8}.miniEmoji{font-size:58px}.miniEn{font-weight:1000;direction:ltr;font-size:22px}.miniAr{color:#64748b;font-weight:800}
+    .quizTitle{text-align:center;margin:0 0 14px;font-size:24px}.quizWord{text-align:center;font-size:52px;direction:ltr;font-weight:1000;color:#075985;background:#fff;border-radius:24px;padding:10px;margin-bottom:12px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.choice{background:#fff;border:4px solid #e0f2fe;border-radius:24px;min-height:130px;display:grid;place-items:center;font-size:66px;cursor:pointer}.message{text-align:center;margin-top:12px;font-weight:1000;font-size:22px;min-height:35px}.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.score div{background:#fff;border-radius:18px;padding:10px;text-align:center;font-weight:1000}.footer{text-align:center;color:#64748b;font-weight:700;margin-top:14px;font-size:13px}
+    @media (min-width:760px){.learn{grid-template-columns:1.05fr .95fr}.grid{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><div class="logo">🌈</div><div><h1>كلماتي الإنجليزية</h1><p class="subtitle">تعليم تفاعلي للأطفال 3 - 5 سنوات</p></div></div>
+      <div class="pill" id="progressPill">0 / 20 ⭐</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-view="learn">تعلّم</button>
+      <button class="tab" data-view="words">الكلمات</button>
+      <button class="tab" data-view="quiz">الاختبار</button>
+    </div>
+
+    <section class="panel" id="learnView">
+      <div class="learn">
+        <div class="imageBox"><div class="stars"></div><div class="bigEmoji" id="bigEmoji">🐱</div></div>
+        <div class="wordCard">
+          <p class="en" id="enWord">Cat</p>
+          <p class="ar" id="arWord">قطة</p>
+          <p class="hint">اضغط على الصوت، ثم انتقل للكلمة التالية</p>
+          <div class="actions">
+            <button class="btn blue" onclick="speakEnglish()">🔊 English</button>
+            <button class="btn pink" onclick="speakArabic()">🔊 عربي</button>
+          </div>
+          <div class="navBtns">
+            <button class="btn small" onclick="prevWord()">السابق</button>
+            <button class="btn green" onclick="nextWord()">التالي ⭐</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="wordsView" style="display:none"><div class="grid" id="wordGrid"></div></section>
+
+    <section class="panel" id="quizView" style="display:none">
+      <h2 class="quizTitle">اختر الصورة الصحيحة</h2>
+      <div class="score"><div>✅ <span id="good">0</span></div><div>❌ <span id="bad">0</span></div><div>⭐ <span id="starsCount">0</span></div></div>
+      <div class="quizWord" id="quizWord">Dog</div>
+      <div class="choices" id="choices"></div>
+      <div class="message" id="msg"></div>
+      <button class="btn purple" style="width:100%;margin-top:10px" onclick="newQuiz()">سؤال جديد</button>
+    </section>
+
+    <div class="footer">نسخة أولى: صور كبيرة، نطق عربي وإنجليزي، اختبار تفاعلي، وحفظ تقدم بسيط على نفس الجهاز.</div>
+  </main>
+
+<script>
+const words=[
+ {en:'Cat',ar:'قطة',emoji:'🐱'},{en:'Dog',ar:'كلب',emoji:'🐶'},{en:'Apple',ar:'تفاحة',emoji:'🍎'},{en:'Banana',ar:'موزة',emoji:'🍌'},
+ {en:'Ball',ar:'كرة',emoji:'⚽'},{en:'Car',ar:'سيارة',emoji:'🚗'},{en:'Book',ar:'كتاب',emoji:'📘'},{en:'Sun',ar:'شمس',emoji:'☀️'},
+ {en:'Moon',ar:'قمر',emoji:'🌙'},{en:'Star',ar:'نجمة',emoji:'⭐'},{en:'Fish',ar:'سمكة',emoji:'🐟'},{en:'Bird',ar:'عصفور',emoji:'🐦'},
+ {en:'House',ar:'بيت',emoji:'🏠'},{en:'Milk',ar:'حليب',emoji:'🥛'},{en:'Water',ar:'ماء',emoji:'💧'},{en:'Baby',ar:'طفل',emoji:'👶'},
+ {en:'Eye',ar:'عين',emoji:'👁️'},{en:'Hand',ar:'يد',emoji:'✋'},{en:'Flower',ar:'وردة',emoji:'🌸'},{en:'Tree',ar:'شجرة',emoji:'🌳'}
+];
+let i=Number(localStorage.kidsWordIndex||0),good=Number(localStorage.kidsGood||0),bad=Number(localStorage.kidsBad||0);let quizAnswer=null;
+function cleanVoices(){return speechSynthesis.getVoices? speechSynthesis.getVoices():[]}
+function speak(text,lang,rate=.75){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;u.pitch=1.05;const vs=cleanVoices();const v=vs.find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.split('-')[0]));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speakEnglish(){speak(words[i].en,'en-US',.72)}
+function speakArabic(){speak(words[i].ar,'ar-SA',.78)}
+function render(){const w=words[i];bigEmoji.textContent=w.emoji;enWord.textContent=w.en;arWord.textContent=w.ar;localStorage.kidsWordIndex=i;progressPill.textContent=(i+1)+' / '+words.length+' ⭐';document.querySelectorAll('.mini').forEach((el,idx)=>el.classList.toggle('active',idx===i))}
+function nextWord(){i=(i+1)%words.length;render();setTimeout(speakEnglish,120)}
+function prevWord(){i=(i-1+words.length)%words.length;render()}
+function show(view){['learn','words','quiz'].forEach(v=>{document.getElementById(v+'View').style.display=v===view?'block':'none';document.querySelector(`[data-view="${v}"]`).classList.toggle('active',v===view)});if(view==='quiz')newQuiz()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function buildGrid(){wordGrid.innerHTML=words.map((w,idx)=>`<div class="mini" onclick="i=${idx};render();show('learn')"><div class="miniEmoji">${w.emoji}</div><div class="miniEn">${w.en}</div><div class="miniAr">${w.ar}</div></div>`).join('')}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function updateScore(){document.getElementById('good').textContent=good;document.getElementById('bad').textContent=bad;document.getElementById('starsCount').textContent=good;localStorage.kidsGood=good;localStorage.kidsBad=bad}
+function newQuiz(){msg.textContent='';quizAnswer=words[Math.floor(Math.random()*words.length)];quizWord.textContent=quizAnswer.en;const opts=shuffle([quizAnswer,...shuffle(words.filter(w=>w!==quizAnswer)).slice(0,2)]);choices.innerHTML=opts.map(w=>`<button class="choice" onclick="checkAnswer('${w.en}')">${w.emoji}</button>`).join('');setTimeout(()=>speak(quizAnswer.en,'en-US',.72),150);updateScore()}
+function checkAnswer(en){if(!quizAnswer)return;if(en===quizAnswer.en){good++;msg.textContent='أحسنت! ⭐';speakArabic('أحسنت')}else{bad++;msg.textContent='جرّب مرة أخرى 😊';speakArabic('جرّب مرة أخرى')}updateScore();setTimeout(newQuiz,900)}
+window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',cleanVoices);
+buildGrid();render();updateScore();
+</script>
+</body>
+</html>
