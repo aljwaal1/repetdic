@@ -1,55 +1,65 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3efff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كلماتي">
 <title>كلماتي الإنجليزية للأطفال</title>
-<meta name="theme-color" content="#7dd3fc" />
-<style>
-:root{--ink:#123047;--muted:#5b7083;--blue:#0ea5e9;--pink:#f472b6;--green:#22c55e;--purple:#8b5cf6;--shadow:0 18px 45px rgba(14,165,233,.18)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at top,#fbcfe8 0 12%,transparent 33%),linear-gradient(135deg,#ecfeff,#fff7ed);min-height:100vh}.app{max-width:980px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:flex;gap:10px;align-items:center}.logo{width:58px;height:58px;border-radius:23px;background:linear-gradient(135deg,#38bdf8,#f9a8d4);display:grid;place-items:center;font-size:32px;box-shadow:var(--shadow)}h1{margin:0;font-size:clamp(22px,6vw,38px)}.sub{margin:3px 0;color:var(--muted);font-weight:700}.pill{background:white;border:2px solid #bae6fd;border-radius:999px;padding:9px 12px;font-weight:900;color:#0369a1}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.tab{border:0;border-radius:20px;padding:13px 8px;font-size:16px;font-weight:900;background:white;box-shadow:0 8px 22px #0001}.tab.active{color:white;background:linear-gradient(135deg,#38bdf8,#a78bfa)}.panel{background:#ffffffcc;border-radius:30px;padding:15px;box-shadow:var(--shadow);border:1px solid white}.learn{display:grid;gap:14px}.imageBox{min-height:285px;border-radius:32px;background:linear-gradient(135deg,#dbeafe,#fae8ff);display:grid;place-items:center;border:5px solid white;position:relative;overflow:hidden}.imageBox:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 18%,#fff 0 14px,transparent 15px),radial-gradient(circle at 82% 25%,#fff 0 10px,transparent 11px),radial-gradient(circle at 72% 78%,#fff 0 18px,transparent 19px);opacity:.75}.pic{position:relative;width:210px;height:210px;border-radius:44px;background:white;display:grid;place-items:center;font-size:122px;box-shadow:0 20px 35px #0002;border:8px solid #fff;animation:float 3s ease-in-out infinite}.numPic{font-size:104px;font-weight:1000;color:#0ea5e9;direction:ltr}@keyframes float{50%{transform:translateY(-9px) rotate(2deg)}}.wordCard{text-align:center;background:white;border-radius:28px;padding:15px;border:3px solid #e0f2fe}.en{direction:ltr;font-size:clamp(44px,12vw,74px);font-weight:1000;margin:0;color:#075985}.ar{font-size:clamp(28px,8vw,44px);font-weight:1000;margin:6px 0;color:#9d174d}.cat{display:inline-block;background:#f0f9ff;color:#0369a1;border-radius:999px;padding:7px 13px;font-weight:900;margin-bottom:8px}.hint{color:var(--muted);font-weight:800}.actions,.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}.btn{border:0;border-radius:22px;padding:15px 8px;font-size:18px;font-weight:1000;color:white;box-shadow:0 10px 22px #0002}.btn:active{transform:scale(.98)}.blue{background:linear-gradient(135deg,#0284c7,#38bdf8)}.pink{background:linear-gradient(135deg,#db2777,#f9a8d4)}.green{background:linear-gradient(135deg,#16a34a,#86efac)}.purple{background:linear-gradient(135deg,#7c3aed,#c4b5fd)}.white{background:white;color:#123047;border:2px solid #dbeafe;box-shadow:none}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.mini{background:white;border:3px solid transparent;border-radius:24px;padding:10px;text-align:center;box-shadow:0 8px 22px #0001}.mini.active{border-color:#38bdf8}.miniPic{height:82px;border-radius:20px;background:linear-gradient(135deg,#e0f2fe,#fce7f3);display:grid;place-items:center;font-size:48px}.miniEn{direction:ltr;font-size:21px;font-weight:1000}.miniAr{color:#64748b;font-weight:900}.quizWord{text-align:center;direction:ltr;font-size:50px;font-weight:1000;color:#075985;background:white;border-radius:24px;padding:10px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.choice{background:white;border:4px solid #e0f2fe;border-radius:24px;min-height:130px;display:grid;place-items:center;font-size:62px}.msg{text-align:center;min-height:36px;font-size:22px;font-weight:1000;margin-top:10px}.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.score div{background:white;border-radius:18px;padding:10px;text-align:center;font-weight:1000}.footer{text-align:center;color:#64748b;font-size:13px;font-weight:800;margin-top:13px}@media(min-width:760px){.learn{grid-template-columns:1.05fr .95fr}.grid{grid-template-columns:repeat(5,1fr)}}
-</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="words.js"></script>
+<script defer src="app.js"></script>
 </head>
 <body>
 <main class="app">
- <div class="top"><div class="brand"><div class="logo">🌈</div><div><h1>كلماتي الإنجليزية</h1><p class="sub">تعليم تفاعلي للأطفال 3 - 5 سنوات</p></div></div><div class="pill" id="progressPill">1 / 50 ⭐</div></div>
- <div class="tabs"><button class="tab active" data-view="learn">تعلّم</button><button class="tab" data-view="words">الكلمات</button><button class="tab" data-view="quiz">الاختبار</button></div>
- <section class="panel" id="learnView"><div class="learn"><div class="imageBox"><div class="pic" id="bigPic">🐱</div></div><div class="wordCard"><div class="cat" id="catName">الحيوانات</div><p class="en" id="enWord">Cat</p><p class="ar" id="arWord">قطة</p><p class="hint">الصوت لا يعمل تلقائيًا. اضغط على زر النطق فقط.</p><div class="actions"><button class="btn blue" onclick="speakEnglish()">🔊 English</button><button class="btn pink" onclick="speakArabic()">🔊 عربي</button></div><div class="nav"><button class="btn white" onclick="prevWord()">السابق</button><button class="btn green" onclick="nextWord()">التالي ⭐</button></div></div></div></section>
- <section class="panel" id="wordsView" style="display:none"><div class="grid" id="wordGrid"></div></section>
- <section class="panel" id="quizView" style="display:none"><div class="score"><div>✅ <span id="good">0</span></div><div>❌ <span id="bad">0</span></div><div>⭐ <span id="starsCount">0</span></div></div><div class="quizWord" id="quizWord">Dog</div><div class="actions"><button class="btn blue" onclick="speakQuizEnglish()">🔊 اسمع الكلمة</button><button class="btn pink" onclick="speakQuizArabic()">🔊 اسمع العربي</button></div><div class="choices" id="choices"></div><div class="msg" id="msg"></div><button class="btn purple" style="width:100%;margin-top:10px" onclick="newQuiz()">سؤال جديد</button></section>
- <div class="footer">تمت إضافة كلمات أكثر، أرقام 1-10، صور محسّنة، والصوت يعمل فقط عند الضغط.</div>
+<header><span class="badge" aria-hidden="true">✦</span><div><h1>كلماتي الإنجليزية</h1><p>أسمع، أكرّر وألعب</p></div></header>
+<nav class="tabs" aria-label="أقسام التطبيق">
+<button type="button" data-view="learn" aria-current="page">تعلّم</button>
+<button type="button" data-view="words">الكلمات</button>
+<button type="button" data-view="quiz">الاختبار</button>
+</nav>
+<section id="learnView" class="panel" aria-label="تعلّم كلمة">
+<div class="card-meta"><span id="catName"></span><span id="progressPill"></span></div>
+<progress id="position" aria-label="موضع الكلمة في الدروس"></progress>
+<div class="study" aria-live="polite">
+<div class="art" id="bigPic" aria-hidden="true"></div>
+<p class="en" id="enWord" lang="en" dir="ltr"></p>
+<p class="ar" id="arWord"></p>
+</div>
+<div class="actions">
+<button class="voice" id="speakEn"><span aria-hidden="true">◖))</span> <span lang="en" dir="ltr">English</span></button>
+<button class="voice arabic" id="speakAr"><span aria-hidden="true">◖))</span> عربي</button>
+</div>
+<div class="actions advance"><button id="prev">→ السابق</button><button class="next" id="next">التالي ←</button></div>
+<p class="status" id="audioStatus" role="status"></p>
+</section>
+<section class="panel" id="wordsView" hidden aria-label="قائمة الكلمات">
+<label for="category">اختر مجموعة</label><select id="category"></select>
+<div class="grid" id="wordGrid"></div>
+</section>
+<section class="panel" id="quizView" hidden aria-label="اختبار الصور">
+<div class="score"><span>⭐ صحيحة <b id="good">0</b></span><span>للمراجعة <b id="bad">0</b></span></div>
+<h2>أي صورة تطابق الكلمة؟</h2>
+<p class="en" id="quizWord" lang="en" dir="ltr"></p>
+<button class="voice wide" id="quizSpeak">🔊 اسمع الكلمة</button>
+<p class="status" id="quizAudioStatus" role="status"></p>
+<div class="choices" id="choices"></div>
+<p id="msg" role="status"></p>
+<button class="next wide" id="quizNext" disabled>السؤال التالي ←</button>
+</section>
+<details class="parents">
+<summary>للأهل: الصوت والتذكير</summary>
+<p>النطق من أصوات جهازك المثبّتة ويبدأ بالضغط فقط. إذا لم يتوفر صوت محلي، راجع أصوات «المحتوى المنطوق» في إعدادات تسهيلات الاستخدام على iPhone. التقدّم محفوظ على هذا الجهاز، ولا يُرسل إلى خادم.</p>
+<p>يمكنك تنزيل تذكير للمراجعة وإضافته بنفسك إلى تقويم Apple. التقويم هو الذي يرسل التنبيه، وليس التطبيق.</p>
+<form id="reminder">
+<label for="reminderTime">وقت المراجعة</label><input type="time" id="reminderTime" value="17:00" required>
+<button class="wide" type="submit">تنزيل تذكير للمراجعة (.ics)</button>
+<p id="reminderStatus" role="status"></p>
+</form>
+</details>
 </main>
-<script>
-const words=[
-{en:'Cat',ar:'قطة',emoji:'🐱',cat:'الحيوانات'},{en:'Dog',ar:'كلب',emoji:'🐶',cat:'الحيوانات'},{en:'Fish',ar:'سمكة',emoji:'🐟',cat:'الحيوانات'},{en:'Bird',ar:'عصفور',emoji:'🐦',cat:'الحيوانات'},{en:'Lion',ar:'أسد',emoji:'🦁',cat:'الحيوانات'},{en:'Monkey',ar:'قرد',emoji:'🐵',cat:'الحيوانات'},{en:'Rabbit',ar:'أرنب',emoji:'🐰',cat:'الحيوانات'},{en:'Cow',ar:'بقرة',emoji:'🐮',cat:'الحيوانات'},
-{en:'Apple',ar:'تفاحة',emoji:'🍎',cat:'الفواكه'},{en:'Banana',ar:'موزة',emoji:'🍌',cat:'الفواكه'},{en:'Orange',ar:'برتقالة',emoji:'🍊',cat:'الفواكه'},{en:'Grapes',ar:'عنب',emoji:'🍇',cat:'الفواكه'},{en:'Strawberry',ar:'فراولة',emoji:'🍓',cat:'الفواكه'},
-{en:'Car',ar:'سيارة',emoji:'🚗',cat:'المواصلات'},{en:'Bus',ar:'حافلة',emoji:'🚌',cat:'المواصلات'},{en:'Train',ar:'قطار',emoji:'🚆',cat:'المواصلات'},{en:'Plane',ar:'طائرة',emoji:'✈️',cat:'المواصلات'},{en:'Bike',ar:'دراجة',emoji:'🚲',cat:'المواصلات'},
-{en:'Red',ar:'أحمر',emoji:'🔴',cat:'الألوان'},{en:'Blue',ar:'أزرق',emoji:'🔵',cat:'الألوان'},{en:'Green',ar:'أخضر',emoji:'🟢',cat:'الألوان'},{en:'Yellow',ar:'أصفر',emoji:'🟡',cat:'الألوان'},{en:'Black',ar:'أسود',emoji:'⚫',cat:'الألوان'},{en:'White',ar:'أبيض',emoji:'⚪',cat:'الألوان'},
-{en:'One',ar:'واحد',emoji:'1',cat:'الأرقام',num:true},{en:'Two',ar:'اثنان',emoji:'2',cat:'الأرقام',num:true},{en:'Three',ar:'ثلاثة',emoji:'3',cat:'الأرقام',num:true},{en:'Four',ar:'أربعة',emoji:'4',cat:'الأرقام',num:true},{en:'Five',ar:'خمسة',emoji:'5',cat:'الأرقام',num:true},{en:'Six',ar:'ستة',emoji:'6',cat:'الأرقام',num:true},{en:'Seven',ar:'سبعة',emoji:'7',cat:'الأرقام',num:true},{en:'Eight',ar:'ثمانية',emoji:'8',cat:'الأرقام',num:true},{en:'Nine',ar:'تسعة',emoji:'9',cat:'الأرقام',num:true},{en:'Ten',ar:'عشرة',emoji:'10',cat:'الأرقام',num:true},
-{en:'Book',ar:'كتاب',emoji:'📘',cat:'أشياء'},{en:'Ball',ar:'كرة',emoji:'⚽',cat:'أشياء'},{en:'House',ar:'بيت',emoji:'🏠',cat:'أشياء'},{en:'Sun',ar:'شمس',emoji:'☀️',cat:'الطبيعة'},{en:'Moon',ar:'قمر',emoji:'🌙',cat:'الطبيعة'},{en:'Star',ar:'نجمة',emoji:'⭐',cat:'الطبيعة'},{en:'Flower',ar:'وردة',emoji:'🌸',cat:'الطبيعة'},{en:'Tree',ar:'شجرة',emoji:'🌳',cat:'الطبيعة'},
-{en:'Milk',ar:'حليب',emoji:'🥛',cat:'الطعام'},{en:'Water',ar:'ماء',emoji:'💧',cat:'الطعام'},{en:'Bread',ar:'خبز',emoji:'🍞',cat:'الطعام'},{en:'Egg',ar:'بيضة',emoji:'🥚',cat:'الطعام'},{en:'Eye',ar:'عين',emoji:'👁️',cat:'الجسم'},{en:'Hand',ar:'يد',emoji:'✋',cat:'الجسم'},{en:'Foot',ar:'قدم',emoji:'🦶',cat:'الجسم'},{en:'Baby',ar:'طفل',emoji:'👶',cat:'العائلة'}
-];
-let i=Number(localStorage.kidsWordIndex||0),good=Number(localStorage.kidsGood||0),bad=Number(localStorage.kidsBad||0),quizAnswer=null;
-function voices(){return speechSynthesis.getVoices? speechSynthesis.getVoices():[]}
-function speak(text,lang,rate=.75){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;u.pitch=1.05;const v=voices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(lang.split('-')[0]));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-function speakEnglish(){speak(words[i].en,'en-US',.72)}
-function speakArabic(){speak(words[i].ar,'ar-SA',.78)}
-function speakQuizEnglish(){if(quizAnswer)speak(quizAnswer.en,'en-US',.72)}
-function speakQuizArabic(){if(quizAnswer)speak(quizAnswer.ar,'ar-SA',.78)}
-function picHtml(w,mini=false){return w.num?`<span class="numPic" style="font-size:${mini?'42px':'104px'}">${w.emoji}</span>`:w.emoji}
-function render(){const w=words[i];bigPic.innerHTML=picHtml(w);enWord.textContent=w.en;arWord.textContent=w.ar;catName.textContent=w.cat;localStorage.kidsWordIndex=i;progressPill.textContent=(i+1)+' / '+words.length+' ⭐';document.querySelectorAll('.mini').forEach((el,idx)=>el.classList.toggle('active',idx===i))}
-function nextWord(){i=(i+1)%words.length;render()}
-function prevWord(){i=(i-1+words.length)%words.length;render()}
-function show(view){['learn','words','quiz'].forEach(v=>{document.getElementById(v+'View').style.display=v===view?'block':'none';document.querySelector(`[data-view="${v}"]`).classList.toggle('active',v===view)});if(view==='quiz'&&!quizAnswer)newQuiz()}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
-function buildGrid(){wordGrid.innerHTML=words.map((w,idx)=>`<div class="mini" onclick="i=${idx};render();show('learn')"><div class="miniPic">${picHtml(w,true)}</div><div class="miniEn">${w.en}</div><div class="miniAr">${w.ar}</div></div>`).join('')}
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function updateScore(){goodEl.textContent=good;badEl.textContent=bad;starsCount.textContent=good;localStorage.kidsGood=good;localStorage.kidsBad=bad}
-const goodEl=document.getElementById('good'),badEl=document.getElementById('bad');
-function newQuiz(){msg.textContent='';quizAnswer=words[Math.floor(Math.random()*words.length)];quizWord.textContent=quizAnswer.en;const opts=shuffle([quizAnswer,...shuffle(words.filter(w=>w!==quizAnswer)).slice(0,2)]);choices.innerHTML=opts.map(w=>`<button class="choice" onclick="checkAnswer('${w.en}')">${picHtml(w,true)}</button>`).join('');updateScore()}
-function checkAnswer(en){if(!quizAnswer)return;if(en===quizAnswer.en){good++;msg.textContent='أحسنت! ⭐'}else{bad++;msg.textContent='جرّب مرة أخرى 😊'}updateScore();setTimeout(newQuiz,900)}
-if(window.speechSynthesis&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',voices);
-buildGrid();render();updateScore();
-</script>
 </body>
 </html>

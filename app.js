@@ -1,0 +1,237 @@
+'use strict';
+
+const byId = id => document.getElementById(id);
+const read = key => {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+  } catch { return 0; }
+};
+const write = (key, value) => {
+  try { localStorage.setItem(key, String(value)); } catch { /* Session still works without storage. */ }
+};
+let index = Math.min(words.length - 1, read('kidsWordIndex'));
+let good = read('kidsGood');
+let bad = read('kidsBad');
+let currentView = 'learn';
+let question = null;
+let settled = false;
+let countedMiss = false;
+let tried = new Set();
+
+let activeSpeech = null;
+let audioTimer;
+const speechNotice = () => byId(currentView === 'quiz' ? 'quizAudioStatus' : 'audioStatus');
+function stopSpeech() {
+  const wasActive = activeSpeech;
+  activeSpeech = null;
+  clearTimeout(audioTimer);
+  byId('audioStatus').textContent = '';
+  byId('quizAudioStatus').textContent = '';
+  if (wasActive) {
+    try { window.speechSynthesis.cancel(); } catch { /* Voice service may disappear. */ }
+  }
+}
+function speak(text, lang) {
+  stopSpeech();
+  const notice = speechNotice();
+  const missing = lang.startsWith('ar') ? 'الصوت العربي غير متوفر على هذا الجهاز.' : 'الصوت الإنجليزي غير متوفر على هذا الجهاز.';
+  try {
+    const synth = window.speechSynthesis;
+    // Never request a network voice. Only exact language-family, on-device options.
+    const choices = synth.getVoices().filter(v => v.localService === true &&
+      (v.lang.toLowerCase() === lang.slice(0, 2) || v.lang.toLowerCase().startsWith(lang.slice(0, 2) + '-')));
+    const rank = v => (/premium|enhanced|محسن/i.test(v.name) ? 8 : 0) +
+      (v.lang.toLowerCase() === lang.toLowerCase() ? 4 : 0) + (v.default ? 1 : 0);
+    const voice = choices.sort((a,b) => rank(b) - rank(a))[0];
+    if (!voice) { notice.textContent = missing; return; }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = voice.lang;
+    u.voice = voice;
+    u.rate = lang.startsWith('ar') ? .83 : .78;
+    activeSpeech = u;
+    const fail = () => {
+      if (activeSpeech !== u) return;
+      stopSpeech();
+      notice.textContent = 'تعذّر تشغيل الصوت. اضغط مرة أخرى.';
+    };
+    notice.textContent = 'جارٍ تشغيل الصوت…';
+    audioTimer = setTimeout(fail, 4500);
+    u.onstart = () => {
+      if (activeSpeech === u) {
+        clearTimeout(audioTimer);
+        audioTimer = setTimeout(fail, 9000);
+      }
+    };
+    u.onend = () => {
+      if (activeSpeech === u) {
+        activeSpeech = null;
+        clearTimeout(audioTimer);
+        notice.textContent = '';
+      }
+    };
+    u.onerror = fail;
+    synth.speak(u); // Synchronous with the user's hit, including in Safari.
+  } catch {
+    stopSpeech();
+    notice.textContent = missing;
+  }
+}
+
+function render() {
+  const w = words[index];
+  byId('bigPic').textContent = w.emoji;
+  byId('enWord').textContent = w.en;
+  byId('arWord').textContent = w.ar;
+  byId('catName').textContent = w.cat;
+  byId('progressPill').textContent = `الكلمة ${index + 1} من ${words.length}`;
+  byId('position').max = words.length;
+  byId('position').value = index + 1;
+  write('kidsWordIndex', index);
+}
+function move(n) {
+  stopSpeech();
+  index = (index + n + words.length) % words.length;
+  render();
+}
+function show(view, focus = false) {
+  stopSpeech();
+  currentView = view;
+  for (const b of document.querySelectorAll('[data-view]')) {
+    const selected = b.dataset.view === view;
+    byId(b.dataset.view + 'View').hidden = !selected;
+    if (selected) {
+      b.setAttribute('aria-current','page');
+      if (focus) b.focus();
+    } else b.removeAttribute('aria-current');
+  }
+  if (view === 'words') buildGrid();
+  if (view === 'quiz' && !question) newQuiz();
+  window.scrollTo(0,0);
+}
+
+function buildGrid() {
+  const grid = byId('wordGrid');
+  grid.replaceChildren();
+  words.forEach((w, j) => {
+    if (byId('category').value && w.cat !== byId('category').value) return;
+    const b = document.createElement('button');
+    b.className = 'mini';
+    if (j === index) b.setAttribute('aria-current','true');
+    for (const [value, lang] of [[w.emoji, ''],[w.en, 'en'],[w.ar, 'ar']]) {
+      const span = document.createElement('span');
+      span.textContent = value;
+      if (lang) span.lang = lang;
+      else { span.className = 'miniPic'; span.setAttribute('aria-hidden','true'); }
+      b.append(span);
+    }
+    b.onclick = () => { index = j; render(); show('learn', true); };
+    grid.append(b);
+  });
+}
+function shuffle(xs) {
+  const result = [...xs];
+  for (let j = result.length - 1; j > 0; j--) {
+    const k = Math.floor(Math.random() * (j + 1));
+    [result[j], result[k]] = [result[k], result[j]];
+  }
+  return result;
+}
+function updateScore() {
+  byId('good').textContent = good;
+  byId('bad').textContent = bad;
+  write('kidsGood', good);
+  write('kidsBad', bad);
+}
+function newQuiz() {
+  stopSpeech();
+  const remaining = words.filter(w => w !== question);
+  question = remaining[Math.floor(Math.random() * remaining.length)];
+  const peers = words.filter(w => w !== question && w.cat === question.cat);
+  const other = words.filter(w => w !== question && w.cat !== question.cat);
+  const alternatives = [...shuffle(peers), ...shuffle(other)].slice(0, 2);
+  settled = countedMiss = false;
+  tried = new Set();
+  byId('quizWord').textContent = question.en;
+  byId('choices').replaceChildren();
+  byId('msg').textContent = '';
+  byId('quizNext').disabled = true;
+  shuffle([question, ...alternatives]).forEach(w => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.dataset.en = w.en;
+    b.textContent = w.emoji;
+    b.setAttribute('aria-label', w.ar);
+    b.onclick = () => selectAnswer(w, b);
+    byId('choices').append(b);
+  });
+}
+function selectAnswer(word, button) {
+  if (settled || tried.has(word)) return;
+  stopSpeech();
+  tried.add(word);
+  if (word === question) {
+    settled = true;
+    good++;
+    byId('msg').textContent = 'أحسنت! ⭐';
+    button.classList.add('correct');
+    for (const b of byId('choices').children) b.disabled = true;
+    byId('quizNext').disabled = false;
+    byId('quizNext').focus({preventScroll:true});
+  } else {
+    if (!countedMiss) { countedMiss = true; bad++; }
+    button.classList.add('wrong');
+    button.disabled = true;
+    byId('msg').textContent = 'جرّب صورة أخرى.';
+    byId('choices').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  }
+  updateScore();
+}
+
+function exportReminder(e) {
+  e.preventDefault();
+  const value = byId('reminderTime').value;
+  if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)) return;
+  const now = new Date();
+  const [hour, minute] = value.split(':').map(Number);
+  const start = new Date(now);
+  start.setHours(hour, minute, 0, 0);
+  if (start <= now) { start.setDate(start.getDate() + 1); start.setHours(hour, minute, 0, 0); }
+  // UTC represents the next local occurrence faithfully, including daylight saving.
+  const stamp = t => t.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const event = [
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Repetdic//Practice Reminder//AR','BEGIN:VEVENT',
+    `UID:${start.getTime()}-practice@repetdic.local`,`DTSTAMP:${stamp(now)}`,
+    `DTSTART:${stamp(start)}`,'DURATION:PT5M','SUMMARY:وقت مراجعة الكلمات الإنجليزية',
+    'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT0M','DESCRIPTION:راجع كلماتك الإنجليزية',
+    'END:VALARM','END:VEVENT','END:VCALENDAR',''
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([event], {type:'text/calendar;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'repetdic-practice.ics';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  byId('reminderStatus').textContent = 'افتح الملف وأضف الموعد إلى التقويم واسمح بتنبيهاته.';
+}
+
+byId('next').onclick = () => move(1);
+byId('prev').onclick = () => move(-1);
+byId('speakEn').onclick = () => speak(words[index].en, 'en-US');
+byId('speakAr').onclick = () => speak(words[index].ar, 'ar-SA');
+byId('quizSpeak').onclick = () => { if (question) speak(question.en, 'en-US'); };
+byId('quizNext').onclick = () => {
+  if (settled) { newQuiz(); byId('quizSpeak').focus({preventScroll:true}); }
+};
+document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => show(b.dataset.view); });
+byId('category').add(new Option('جميع الكلمات',''));
+for (const category of new Set(words.map(w => w.cat))) byId('category').add(new Option(category,category));
+byId('category').onchange = buildGrid;
+byId('reminder').onsubmit = exportReminder;
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
+window.addEventListener('pagehide', stopSpeech);
+render();
+updateScore();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

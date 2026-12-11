@@ -1,0 +1,34 @@
+'use strict';
+
+const CACHE = 'repetdic-shell-v1';
+const assets = ['./', './index.html', './style.css', './words.js', './app.js',
+  './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const scope = self.registration.scope;
+const known = new Set(assets.map(path => new URL(path, scope).href));
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(assets.map(path => new Request(new URL(path, scope), {cache:'reload'})));
+  })());
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) {
+      if (name !== CACHE && name.startsWith('repetdic-shell-')) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  url.search = '';
+  if (!known.has(url.href)) return;
+  event.respondWith((async () => {
+    // Read the versioned shell as a set; avoid mixing UI and script versions.
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(url.href);
+    return cached || fetch(event.request);
+  })());
+});
