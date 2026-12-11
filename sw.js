@@ -1,7 +1,7 @@
 'use strict';
 
-const CACHE = 'repetdic-shell-v3';
-const assets = ['./', './index.html', './style.css', './words.js', './app.js',
+const CACHE = 'repetdic-shell-v5';
+const assets = ['./', './index.html', './style.css', './words.js', './app.js', './calendar-reminder.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const scope = self.registration.scope;
 const known = new Set(assets.map(path => new URL(path, scope).href));

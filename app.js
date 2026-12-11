@@ -20,6 +20,8 @@ let tried = new Set();
 let answers = [];
 let review = new Set();
 let gridReview = false;
+let reviewFocus = false;
+let reviewCompleted = false;
 const quizStorageKey = 'repetdic.quiz.v1';
 const wordsByEnglish = new Map(words.map(w => [w.en, w]));
 
@@ -41,7 +43,7 @@ function persistQuiz() {
   // Save the question and its score together so a reload cannot replay a counted guess.
   try {
     localStorage.setItem(quizStorageKey, JSON.stringify({
-      question: question.en, answers: answers.map(w => w.en), tried: [...tried].map(w => w.en), good, bad, review: [...review],
+      question: question.en, answers: answers.map(w => w.en), tried: [...tried].map(w => w.en), good, bad, review: [...review], reviewFocus,
     }));
   } catch { /* The current session still works if Safari denies storage. */ }
 }
@@ -57,6 +59,7 @@ if (recoveredQuiz) {
   if (Array.isArray(recoveredQuiz.review)) {
     review = new Set(recoveredQuiz.review.filter(key => wordsByEnglish.has(key)));
   } else if ([...tried].some(answer => answer !== question)) review.add(question.en);
+  reviewFocus = recoveredQuiz.reviewFocus === true && review.size > 0;
 }
 
 let activeSpeech = null;
@@ -188,9 +191,20 @@ function updateScore() {
   write('kidsGood', good);
   write('kidsBad', bad);
 }
+function updateReviewFocus() {
+  const button = byId('focusReview');
+  button.disabled = !review.size;
+  button.setAttribute('aria-pressed', String(reviewFocus));
+  byId('reviewFocusStatus').textContent = reviewCompleted
+    ? 'أكملت كلمات المراجعة! ⭐'
+    : reviewFocus ? 'السؤال التالي من كلمات المراجعة.' : '';
+}
 function newQuiz() {
   stopSpeech();
-  const remaining = words.filter(w => w !== question);
+  reviewCompleted = false;
+  const pool = reviewFocus ? words.filter(w => review.has(w.en)) : words;
+  const otherQuestions = pool.filter(w => w !== question);
+  const remaining = otherQuestions.length ? otherQuestions : pool;
   question = remaining[Math.floor(Math.random() * remaining.length)];
   const peers = words.filter(w => w !== question && w.cat === question.cat);
   const other = words.filter(w => w !== question && w.cat !== question.cat);
@@ -202,6 +216,7 @@ function newQuiz() {
   persistQuiz();
 }
 function renderQuiz() {
+  updateReviewFocus();
   byId('quizWord').textContent = question.en;
   byId('choices').replaceChildren();
   byId('msg').textContent = settled ? `أحسنت! ⭐ ${question.en} تعني ${question.ar}.` : tried.size ? 'جرّب صورة أخرى.' : '';
@@ -224,7 +239,13 @@ function selectAnswer(word) {
   if (word === question) {
     settled = true;
     good++;
-    if (tried.size === 0) review.delete(question.en);
+    if (tried.size === 0) {
+      const wasReview = review.delete(question.en);
+      if (reviewFocus && wasReview && !review.size) {
+        reviewFocus = false;
+        reviewCompleted = true;
+      }
+    }
   } else if (tried.size === 0) {
     bad++;
     review.add(question.en);
@@ -243,9 +264,16 @@ function exportReminder(e) {
   if (!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value)) return;
   const now = new Date();
   const [hour, minute] = value.split(':').map(Number);
-  const start = new Date(now);
-  start.setHours(hour, minute, 0, 0);
-  if (start <= now) { start.setDate(start.getDate() + 1); start.setHours(hour, minute, 0, 0); }
+  let start = iphoneCalendarReminder.date(byId('calendarDate').value,value,now);
+  if (start === false) {
+    void iphoneCalendarReminder.deliver(null,'repetdic-practice.ics',byId('reminderStatus'));
+    return;
+  }
+  if (!start) {
+    start = new Date(now);
+    start.setHours(hour, minute, 0, 0);
+    if (start <= now) { start.setDate(start.getDate() + 1); start.setHours(hour, minute, 0, 0); }
+  }
   // UTC represents the next local occurrence faithfully, including daylight saving.
   const stamp = t => t.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
   const event = [
@@ -255,15 +283,7 @@ function exportReminder(e) {
     'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT0M','DESCRIPTION:راجع كلماتك الإنجليزية',
     'END:VALARM','END:VEVENT','END:VCALENDAR',''
   ].join('\r\n');
-  const url = URL.createObjectURL(new Blob([event], {type:'text/calendar;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'repetdic-practice.ics';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-  byId('reminderStatus').textContent = 'افتح الملف وأضف الموعد إلى التقويم واسمح بتنبيهاته.';
+  void iphoneCalendarReminder.deliver(event,'repetdic-practice.ics',byId('reminderStatus'),e.submitter?.name==='download');
 }
 
 byId('next').onclick = () => move(1);
@@ -280,6 +300,13 @@ for (const category of new Set(words.map(w => w.cat))) byId('category').add(new 
 byId('category').onchange = buildGrid;
 byId('allWords').onclick = () => { gridReview = false; buildGrid(); };
 byId('reviewWords').onclick = () => { gridReview = true; buildGrid(); };
+byId('focusReview').onclick = () => {
+  if (!review.size) return;
+  reviewFocus = !reviewFocus;
+  reviewCompleted = false;
+  persistQuiz();
+  updateReviewFocus();
+};
 byId('quizReview').onclick = () => { gridReview = true; show('words', true); };
 byId('reminder').onsubmit = exportReminder;
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });

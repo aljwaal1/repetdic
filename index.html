@@ -11,7 +11,11 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 <script defer src="words.js"></script>
+<script defer src="calendar-reminder.js"></script>
 <script defer src="app.js"></script>
+<style>
+.calendar-reminder input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px}.calendar-reminder button{min-height:44px;min-width:0;max-width:100%}.calendar-reminder :focus-visible{outline:3px solid currentColor;outline-offset:3px}.calendar-reminder button + button{margin-block-start:.5rem}
+</style>
 </head>
 <body>
 <main class="app">
@@ -51,15 +55,20 @@
 <div class="choices" id="choices"></div>
 <p id="msg" role="status"></p>
 <button class="next wide" id="quizNext" disabled>السؤال التالي ←</button>
+<button id="focusReview" type="button" class="wide" aria-pressed="false" aria-describedby="reviewFocusStatus" disabled>تدريب على كلمات المراجعة</button>
+<p class="status" id="reviewFocusStatus" role="status"></p>
 <button id="quizReview" type="button" class="wide">كلمات أراجعها · <b id="reviewCount">0</b></button>
 </section>
 <details class="parents">
 <summary>للأهل: الصوت والتذكير</summary>
 <p>النطق من أصوات جهازك المثبّتة ويبدأ بالضغط فقط. إذا لم يتوفر صوت محلي، راجع أصوات «المحتوى المنطوق» في إعدادات تسهيلات الاستخدام على iPhone. تُحفظ الكلمة والسؤال الحالي والنتيجة وكلمات المراجعة على هذا الجهاز، ولا تُرسل إلى خادم.</p>
-<p>يمكنك تنزيل تذكير للمراجعة وإضافته بنفسك إلى تقويم Apple. التقويم هو الذي يرسل التنبيه، وليس التطبيق.</p>
-<form id="reminder">
-<label for="reminderTime">وقت المراجعة</label><input type="time" id="reminderTime" value="17:00" required>
-<button class="wide" type="submit">تنزيل تذكير للمراجعة (.ics)</button>
+<h2>ذكّرني على الآيفون</h2>
+<p id="calendarHelp">اختر الوقت، واترك التاريخ فارغًا للموعد القادم أو حدّد تاريخًا آخر. يفتح زر «أضف للتقويم» المشاركة إذا كانت مدعومة. أضف الموعد بنفسك وفعّل تنبيهات التقويم على الآيفون. هذا تذكير لمراجعة واحدة، ولا يتضمن كلماتك أو نتيجتك.</p>
+<form id="reminder" class="calendar-reminder">
+<div class="field"><label for="calendarDate">تاريخ البداية (اختياري)</label><input id="calendarDate" type="date" lang="en-US" dir="ltr" aria-describedby="calendarHelp"></div>
+<label for="reminderTime">وقت المراجعة</label><input type="time" id="reminderTime" value="17:00" lang="en-US" dir="ltr" required aria-describedby="calendarHelp">
+<button type="submit">أضف للتقويم</button>
+<button type="submit" class="light" name="download" value="1">تنزيل ملف التقويم</button>
 <p id="reminderStatus" role="status"></p>
 </form>
 </details>

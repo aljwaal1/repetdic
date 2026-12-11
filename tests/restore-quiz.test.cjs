@@ -92,3 +92,21 @@ test('review words survive a reopen without changing legacy scores; clean retrie
   assert.equal(dom.reviewCount.textContent, 0);
   assert.deepEqual(JSON.parse(data.get('repetdic.quiz.v1')).review, []);
 });
+test('focused deck starts on Next, resumes, and leaves after the last clean answer', () => {
+  const data = new Map([['repetdic.quiz.v1', JSON.stringify({
+    question:'Cat', answers:['Cat','Dog','Monkey'], tried:[], good:3, bad:2, review:['Monkey']
+  })]]);
+  let dom = load(data);
+  dom.focusReview.onclick();
+  assert.equal(dom.quizWord.textContent, 'Cat');
+  assert.equal(dom.quizNext.disabled, true);
+  dom.choices.children[0].onclick();
+  dom.quizNext.onclick();
+  dom = load(data);
+  assert.equal(dom.quizWord.textContent, 'Monkey');
+  dom.choices.children.find(c => c.dataset.en === 'Monkey').onclick();
+  assert.equal(dom.reviewCount.textContent, 0);
+  assert.match(dom.reviewFocusStatus.textContent, /أكملت/);
+  dom.quizNext.onclick();
+  assert.notEqual(dom.quizWord.textContent, 'Monkey');
+});
