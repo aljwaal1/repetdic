@@ -37,11 +37,13 @@
 <p class="status" id="audioStatus" role="status"></p>
 </section>
 <section class="panel" id="wordsView" hidden aria-label="قائمة الكلمات">
+<div class="review-tabs" aria-label="الكلمات المعروضة"><button type="button" aria-pressed="true" id="allWords">كل الكلمات</button><button type="button" aria-pressed="false" id="reviewWords">كلمات أراجعها</button></div>
+<p id="gridEmpty" role="status" hidden>ما عندك كلمات للمراجعة الآن. جرّب اختبار الصور!</p>
 <label for="category">اختر مجموعة</label><select id="category"></select>
 <div class="grid" id="wordGrid"></div>
 </section>
 <section class="panel" id="quizView" hidden aria-label="اختبار الصور">
-<div class="score"><span>⭐ صحيحة <b id="good">0</b></span><span>للمراجعة <b id="bad">0</b></span></div>
+<div class="score"><span>⭐ صحيحة <b id="good">0</b></span><span>محاولات للمراجعة <b id="bad">0</b></span></div>
 <h2>أي صورة تطابق الكلمة؟</h2>
 <p class="en" id="quizWord" lang="en" dir="ltr"></p>
 <button class="voice wide" id="quizSpeak">🔊 اسمع الكلمة</button>
@@ -49,10 +51,11 @@
 <div class="choices" id="choices"></div>
 <p id="msg" role="status"></p>
 <button class="next wide" id="quizNext" disabled>السؤال التالي ←</button>
+<button id="quizReview" type="button" class="wide">كلمات أراجعها · <b id="reviewCount">0</b></button>
 </section>
 <details class="parents">
 <summary>للأهل: الصوت والتذكير</summary>
-<p>النطق من أصوات جهازك المثبّتة ويبدأ بالضغط فقط. إذا لم يتوفر صوت محلي، راجع أصوات «المحتوى المنطوق» في إعدادات تسهيلات الاستخدام على iPhone. تُحفظ الكلمة والسؤال الحالي والنتيجة على هذا الجهاز، ولا تُرسل إلى خادم.</p>
+<p>النطق من أصوات جهازك المثبّتة ويبدأ بالضغط فقط. إذا لم يتوفر صوت محلي، راجع أصوات «المحتوى المنطوق» في إعدادات تسهيلات الاستخدام على iPhone. تُحفظ الكلمة والسؤال الحالي والنتيجة وكلمات المراجعة على هذا الجهاز، ولا تُرسل إلى خادم.</p>
 <p>يمكنك تنزيل تذكير للمراجعة وإضافته بنفسك إلى تقويم Apple. التقويم هو الذي يرسل التنبيه، وليس التطبيق.</p>
 <form id="reminder">
 <label for="reminderTime">وقت المراجعة</label><input type="time" id="reminderTime" value="17:00" required>

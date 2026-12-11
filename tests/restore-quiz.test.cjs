@@ -13,12 +13,12 @@ function load(data) {
     querySelector() { return this.children.find(b => !b.disabled); },
   }; }
   const dom = {};
-  const button = element();
+  const button = element(); const wordsTab = element(); wordsTab.dataset.view = 'words';
   button.dataset.view = 'quiz';
   const program = vm.createContext({
     document: {
       getElementById: name => dom[name] ??= element(),
-      createElement: element, querySelectorAll: () => [button], addEventListener() {},
+      createElement: element, querySelectorAll: () => [button, wordsTab], addEventListener() {},
     },
     window: { addEventListener() {}, scrollTo() {} }, navigator: {}, Option: function() {},
     localStorage: { getItem: key => data.get(key) ?? null, setItem: (key,v) => data.set(key,v) },
@@ -66,4 +66,29 @@ test('malformed snapshots fall back to existing counters without blocking play',
   assert.equal(dom.bad.textContent, 5);
   assert.equal(dom.choices.children.length, 3);
   assert.equal(JSON.parse(data.get('repetdic.quiz.v1')).good, 6);
+});
+test('review words survive a reopen without changing legacy scores; clean retrieval clears the word', () => {
+  const data = new Map([['repetdic.quiz.v1',JSON.stringify({
+    question:'Monkey', answers:['Monkey','Cat','Dog'], tried:[], good:3, bad:2
+  })]]);
+  let dom = load(data);
+  dom.choices.children[1].onclick();
+  assert.equal(dom.reviewCount.textContent, 1);
+  assert.deepEqual(JSON.parse(data.get('repetdic.quiz.v1')).review, ['Monkey']);
+  dom.choices.children[0].onclick();
+  assert.equal(dom.reviewCount.textContent, 1);
+  dom = load(data);
+  assert.equal(dom.reviewCount.textContent, 1);
+  assert.match(dom.msg.textContent, /Monkey.*قرد/);
+  assert.equal(dom.good.textContent, 4);
+  assert.equal(dom.bad.textContent, 3);
+  dom.quizReview.onclick();
+  assert.deepEqual(dom.wordGrid.children.map(b => b.children[1].textContent), ['Monkey']);
+  const snapshot=JSON.parse(data.get('repetdic.quiz.v1'));
+  snapshot.tried=[];
+  data.set('repetdic.quiz.v1',JSON.stringify(snapshot));
+  dom = load(data);
+  dom.choices.children[0].onclick();
+  assert.equal(dom.reviewCount.textContent, 0);
+  assert.deepEqual(JSON.parse(data.get('repetdic.quiz.v1')).review, []);
 });
