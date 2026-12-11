@@ -1,0 +1,69 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { test } = require('node:test');
+const vm = require('node:vm');
+const source = fs.readFileSync('words.js','utf8') + '\n' + fs.readFileSync('app.js','utf8');
+
+function load(data) {
+  function element() { return {
+    children: [], dataset: {}, value: '', textContent: '', disabled: false,
+    classList: { add() {} }, setAttribute() {}, removeAttribute() {}, focus() {},
+    append(...nodes) { this.children.push(...nodes); }, add(option) { this.children.push(option); },
+    replaceChildren() { this.children = []; },
+    querySelector() { return this.children.find(b => !b.disabled); },
+  }; }
+  const dom = {};
+  const button = element();
+  button.dataset.view = 'quiz';
+  const program = vm.createContext({
+    document: {
+      getElementById: name => dom[name] ??= element(),
+      createElement: element, querySelectorAll: () => [button], addEventListener() {},
+    },
+    window: { addEventListener() {}, scrollTo() {} }, navigator: {}, Option: function() {},
+    localStorage: { getItem: key => data.get(key) ?? null, setItem: (key,v) => data.set(key,v) },
+    clearTimeout,
+  });
+  vm.runInContext(source, program);
+  button.onclick();
+  return dom;
+}
+test('mid-question retry and already counted score survive reopening', () => {
+  const data = new Map([['kidsGood','3'],['kidsBad','2']]);
+  let dom = load(data);
+  const target = dom.quizWord.textContent;
+  const order = dom.choices.children.map(b => b.dataset.en);
+  const wrong = order.filter(key => key !== target);
+  const pick = label => dom.choices.children.find(b => b.dataset.en === label);
+  pick(wrong[0]).onclick();
+  assert.equal(dom.bad.textContent, 3);
+
+  dom = load(data);
+  assert.deepEqual(dom.choices.children.map(b => b.dataset.en), order);
+  assert.equal(dom.quizWord.textContent, target);
+  assert.equal(pick(wrong[0]).disabled, true);
+  pick(wrong[1]).onclick();
+  assert.equal(dom.bad.textContent, 3);
+  pick(target).onclick();
+  assert.equal(dom.good.textContent, 4);
+
+  dom = load(data);
+  assert.equal(dom.quizWord.textContent, target);
+  assert.equal(dom.good.textContent, 4);
+  assert.ok(dom.choices.children.every(x => x.disabled));
+  assert.equal(dom.quizNext.disabled, false);
+  dom.quizNext.onclick();
+  assert.notEqual(dom.quizWord.textContent, target);
+});
+test('malformed snapshots fall back to existing counters without blocking play', () => {
+  const data = new Map([
+    ['kidsGood','6'],['kidsBad','5'],['kidsWordIndex','5'],
+    ['repetdic.quiz.v1','{"question":"missing","good":99,"bad":99}'],
+  ]);
+  const dom = load(data);
+  assert.equal(dom.enWord.textContent, 'Monkey');
+  assert.equal(dom.good.textContent, 6);
+  assert.equal(dom.bad.textContent, 5);
+  assert.equal(dom.choices.children.length, 3);
+  assert.equal(JSON.parse(data.get('repetdic.quiz.v1')).good, 6);
+});

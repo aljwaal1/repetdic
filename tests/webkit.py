@@ -36,7 +36,9 @@ Object.defineProperty(window, 'speechSynthesis', {value:{
 }});
 """
 with sync_playwright() as pw:
-    browser = pw.webkit.launch()
+    engine = os.environ.get('TEST_BROWSER', 'webkit')
+    binary = os.environ.get('TEST_BROWSER_PATH')
+    browser = getattr(pw, engine).launch(**({'executable_path': binary} if binary else {}))
     for width,height in [(320,568),(375,667),(430,932)]:
         c = browser.new_context(viewport={'width':width,'height':height}, is_mobile=True, has_touch=True)
         c.add_init_script(mock)
@@ -82,7 +84,24 @@ with sync_playwright() as pw:
         wrong.click(click_count=2)
         expect(page.locator('#bad')).to_have_text('1')
         expect(page.locator('#quizWord')).to_have_text(q)
+        wrong_key = wrong.get_attribute('data-en')
+        answers = page.locator('.choice').evaluate_all('(buttons) => buttons.map(b => b.dataset.en)')
+        page.reload()
+        page.locator('[data-view=quiz]').click()
+        expect(page.locator('#quizWord')).to_have_text(q)
+        assert page.locator('.choice').evaluate_all('(buttons) => buttons.map(b => b.dataset.en)') == answers
+        expect(page.locator(f'.choice[data-en="{wrong_key}"]')).to_be_disabled()
+        expect(page.locator('#bad')).to_have_text('1')
+        another = next(key for key in answers if key != wrong_key and key != q)
+        page.locator(f'.choice[data-en="{another}"]').click()
+        expect(page.locator('#bad')).to_have_text('1')
         page.locator(f'.choice[data-en="{q}"]').click(click_count=2)
+        expect(page.locator('#good')).to_have_text('4')
+        expect(page.locator('#quizNext')).to_be_enabled()
+        page.reload()
+        page.locator('[data-view=quiz]').click()
+        expect(page.locator('#quizWord')).to_have_text(q)
+        expect(page.locator('.choice:disabled')).to_have_count(3)
         expect(page.locator('#good')).to_have_text('4')
         expect(page.locator('#quizNext')).to_be_enabled()
         page.locator('#quizNext').click()
@@ -105,4 +124,4 @@ with sync_playwright() as pw:
             Handler.unavailable = False
         assert errors == [], errors
         c.close()
-        print(f'PASS WebKit {width}x{height}: input, speech state, quiz, persistence, offline')
+        print(f'PASS {engine} {width}x{height}: input, speech state, quiz, persistence, offline')

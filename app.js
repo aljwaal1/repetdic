@@ -16,8 +16,43 @@ let bad = read('kidsBad');
 let currentView = 'learn';
 let question = null;
 let settled = false;
-let countedMiss = false;
 let tried = new Set();
+let answers = [];
+const quizStorageKey = 'repetdic.quiz.v1';
+const wordsByEnglish = new Map(words.map(w => [w.en, w]));
+
+function readQuiz() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(quizStorageKey));
+    const validScore = n => Number.isSafeInteger(n) && n >= 0;
+    if (!saved || !validScore(saved.good) || !validScore(saved.bad)) return;
+    if (!wordsByEnglish.has(saved.question) || !Array.isArray(saved.answers) ||
+        saved.answers.length !== 3 || new Set(saved.answers).size !== 3 ||
+        !saved.answers.includes(saved.question) || !saved.answers.every(k => wordsByEnglish.has(k)) ||
+        !Array.isArray(saved.tried) || new Set(saved.tried).size !== saved.tried.length ||
+        !saved.tried.every(k => saved.answers.includes(k))) return;
+    return saved;
+  } catch { return undefined; }
+}
+
+function persistQuiz() {
+  // Save the question and its score together so a reload cannot replay a counted guess.
+  try {
+    localStorage.setItem(quizStorageKey, JSON.stringify({
+      question: question.en, answers: answers.map(w => w.en), tried: [...tried].map(w => w.en), good, bad,
+    }));
+  } catch { /* The current session still works if Safari denies storage. */ }
+}
+
+const recoveredQuiz = readQuiz();
+if (recoveredQuiz) {
+  good = recoveredQuiz.good;
+  bad = recoveredQuiz.bad;
+  question = wordsByEnglish.get(recoveredQuiz.question);
+  answers = recoveredQuiz.answers.map(k => wordsByEnglish.get(k));
+  tried = new Set(recoveredQuiz.tried.map(k => wordsByEnglish.get(k)));
+  settled = tried.has(question);
+}
 
 let activeSpeech = null;
 let audioTimer;
@@ -106,7 +141,7 @@ function show(view, focus = false) {
     } else b.removeAttribute('aria-current');
   }
   if (view === 'words') buildGrid();
-  if (view === 'quiz' && !question) newQuiz();
+  if (view === 'quiz') { if (question) renderQuiz(); else newQuiz(); }
   window.scrollTo(0,0);
 }
 
@@ -150,42 +185,42 @@ function newQuiz() {
   const peers = words.filter(w => w !== question && w.cat === question.cat);
   const other = words.filter(w => w !== question && w.cat !== question.cat);
   const alternatives = [...shuffle(peers), ...shuffle(other)].slice(0, 2);
-  settled = countedMiss = false;
+  settled = false;
   tried = new Set();
+  answers = shuffle([question, ...alternatives]);
+  renderQuiz();
+  persistQuiz();
+}
+function renderQuiz() {
   byId('quizWord').textContent = question.en;
   byId('choices').replaceChildren();
-  byId('msg').textContent = '';
-  byId('quizNext').disabled = true;
-  shuffle([question, ...alternatives]).forEach(w => {
+  byId('msg').textContent = settled ? 'أحسنت! ⭐' : tried.size ? 'جرّب صورة أخرى.' : '';
+  byId('quizNext').disabled = !settled;
+  for (const w of answers) {
     const b = document.createElement('button');
     b.className = 'choice';
     b.dataset.en = w.en;
     b.textContent = w.emoji;
+    b.disabled = settled || tried.has(w);
+    if (tried.has(w)) b.classList.add(w === question ? 'correct' : 'wrong');
     b.setAttribute('aria-label', w.ar);
-    b.onclick = () => selectAnswer(w, b);
+    b.onclick = () => selectAnswer(w);
     byId('choices').append(b);
-  });
+  }
 }
-function selectAnswer(word, button) {
-  if (settled || tried.has(word)) return;
+function selectAnswer(word) {
+  if (settled || tried.has(word) || !answers.includes(word)) return;
   stopSpeech();
-  tried.add(word);
   if (word === question) {
     settled = true;
     good++;
-    byId('msg').textContent = 'أحسنت! ⭐';
-    button.classList.add('correct');
-    for (const b of byId('choices').children) b.disabled = true;
-    byId('quizNext').disabled = false;
-    byId('quizNext').focus({preventScroll:true});
-  } else {
-    if (!countedMiss) { countedMiss = true; bad++; }
-    button.classList.add('wrong');
-    button.disabled = true;
-    byId('msg').textContent = 'جرّب صورة أخرى.';
-    byId('choices').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
-  }
+  } else if (tried.size === 0) bad++;
+  tried.add(word);
+  persistQuiz();
   updateScore();
+  renderQuiz();
+  if (settled) byId('quizNext').focus({preventScroll:true});
+  else byId('choices').querySelector('button:not(:disabled)')?.focus({preventScroll:true});
 }
 
 function exportReminder(e) {

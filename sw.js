@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'repetdic-shell-v1';
+const CACHE = 'repetdic-shell-v2';
 const assets = ['./', './index.html', './style.css', './words.js', './app.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const scope = self.registration.scope;
