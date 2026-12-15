@@ -22,6 +22,7 @@ let review = new Set();
 let gridReview = false;
 let reviewFocus = false;
 let reviewCompleted = false;
+let quizCategory = '';
 const quizStorageKey = 'repetdic.quiz.v1';
 const wordsByEnglish = new Map(words.map(w => [w.en, w]));
 
@@ -43,7 +44,7 @@ function persistQuiz() {
   // Save the question and its score together so a reload cannot replay a counted guess.
   try {
     localStorage.setItem(quizStorageKey, JSON.stringify({
-      question: question.en, answers: answers.map(w => w.en), tried: [...tried].map(w => w.en), good, bad, review: [...review], reviewFocus,
+      question: question.en, answers: answers.map(w => w.en), tried: [...tried].map(w => w.en), good, bad, review: [...review], reviewFocus, quizCategory,
     }));
   } catch { /* The current session still works if Safari denies storage. */ }
 }
@@ -60,6 +61,7 @@ if (recoveredQuiz) {
     review = new Set(recoveredQuiz.review.filter(key => wordsByEnglish.has(key)));
   } else if ([...tried].some(answer => answer !== question)) review.add(question.en);
   reviewFocus = recoveredQuiz.reviewFocus === true && review.size > 0;
+  if (words.some(w => w.cat === recoveredQuiz.quizCategory)) quizCategory = recoveredQuiz.quizCategory;
 }
 
 let activeSpeech = null;
@@ -157,6 +159,7 @@ function buildGrid() {
   const grid = byId('wordGrid');
   grid.replaceChildren();
   byId('category').disabled = gridReview;
+  byId('practiceCategory').hidden = gridReview || !byId('category').value;
   byId('allWords').setAttribute('aria-pressed', String(!gridReview));
   byId('reviewWords').setAttribute('aria-pressed', String(gridReview));
   byId('gridEmpty').hidden = !gridReview || review.size > 0;
@@ -202,7 +205,7 @@ function updateReviewFocus() {
 function newQuiz() {
   stopSpeech();
   reviewCompleted = false;
-  const pool = reviewFocus ? words.filter(w => review.has(w.en)) : words;
+  const pool = reviewFocus ? words.filter(w => review.has(w.en)) : quizCategory ? words.filter(w => w.cat === quizCategory) : words;
   const otherQuestions = pool.filter(w => w !== question);
   const remaining = otherQuestions.length ? otherQuestions : pool;
   question = remaining[Math.floor(Math.random() * remaining.length)];
@@ -217,6 +220,8 @@ function newQuiz() {
 }
 function renderQuiz() {
   updateReviewFocus();
+  byId('quizScope').textContent = reviewFocus ? 'كلمات المراجعة' : quizCategory ? `المجموعة: ${quizCategory}` : 'جميع المجموعات';
+  byId('quizAll').hidden = !(quizCategory || reviewFocus);
   byId('quizWord').textContent = question.en;
   byId('choices').replaceChildren();
   byId('msg').textContent = settled ? `أحسنت! ⭐ ${question.en} تعني ${question.ar}.` : tried.size ? 'جرّب صورة أخرى.' : '';
@@ -298,6 +303,21 @@ document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => show(b
 byId('category').add(new Option('جميع الكلمات',''));
 for (const category of new Set(words.map(w => w.cat))) byId('category').add(new Option(category,category));
 byId('category').onchange = buildGrid;
+byId('practiceCategory').onclick = () => {
+  const selected = byId('category').value;
+  if (!selected || !words.some(w => w.cat === selected)) return;
+  const sameSession = question && selected === quizCategory && !reviewFocus;
+  quizCategory = selected;
+  reviewFocus = false;
+  if (!sameSession) newQuiz();
+  show('quiz', true);
+};
+byId('quizAll').onclick = () => {
+  quizCategory = '';
+  reviewFocus = false;
+  newQuiz();
+  byId('quizSpeak').focus({preventScroll:true});
+};
 byId('allWords').onclick = () => { gridReview = false; buildGrid(); };
 byId('reviewWords').onclick = () => { gridReview = true; buildGrid(); };
 byId('focusReview').onclick = () => {

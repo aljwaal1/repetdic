@@ -44,11 +44,14 @@
 <div class="review-tabs" aria-label="الكلمات المعروضة"><button type="button" aria-pressed="true" id="allWords">كل الكلمات</button><button type="button" aria-pressed="false" id="reviewWords">كلمات أراجعها</button></div>
 <p id="gridEmpty" role="status" hidden>ما عندك كلمات للمراجعة الآن. جرّب اختبار الصور!</p>
 <label for="category">اختر مجموعة</label><select id="category"></select>
+<button id="practiceCategory" class="wide" type="button" hidden>اختبرني في هذه المجموعة</button>
 <div class="grid" id="wordGrid"></div>
 </section>
 <section class="panel" id="quizView" hidden aria-label="اختبار الصور">
 <div class="score"><span>⭐ صحيحة <b id="good">0</b></span><span>محاولات للمراجعة <b id="bad">0</b></span></div>
 <h2>أي صورة تطابق الكلمة؟</h2>
+<p id="quizScope" role="status"></p>
+<button id="quizAll" class="wide" type="button" hidden>العودة إلى جميع المجموعات</button>
 <p class="en" id="quizWord" lang="en" dir="ltr"></p>
 <button class="voice wide" id="quizSpeak">🔊 اسمع الكلمة</button>
 <p class="status" id="quizAudioStatus" role="status"></p>
