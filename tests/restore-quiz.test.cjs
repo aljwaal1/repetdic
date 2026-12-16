@@ -9,7 +9,7 @@ function load(data) {
     children: [], dataset: {}, value: '', textContent: '', disabled: false,
     classList: { add() {} }, setAttribute() {}, removeAttribute() {}, focus() {},
     append(...nodes) { this.children.push(...nodes); }, add(option) { this.children.push(option); },
-    replaceChildren() { this.children = []; },
+    replaceChildren(...nodes) { this.children = nodes.flatMap(node => node.nodeType === 11 ? node.children : [node]); },
     querySelector() { return this.children.find(b => !b.disabled); },
   }; }
   const dom = {};
@@ -18,7 +18,7 @@ function load(data) {
   const program = vm.createContext({
     document: {
       getElementById: name => dom[name] ??= element(),
-      createElement: element, querySelectorAll: () => [button, wordsTab], addEventListener() {},
+      createElement: element, createDocumentFragment: () => ({ ...element(), nodeType: 11 }), querySelectorAll: () => [button, wordsTab], addEventListener() {},
     },
     window: { addEventListener() {}, scrollTo() {} }, navigator: {}, Option: function() {},
     localStorage: { getItem: key => data.get(key) ?? null, setItem: (key,v) => data.set(key,v) },
