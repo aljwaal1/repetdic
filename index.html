@@ -15,6 +15,7 @@
 <script defer src="app.js"></script>
 <style>
 .calendar-reminder input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px}.calendar-reminder button{min-height:44px;min-width:0;max-width:100%}.calendar-reminder :focus-visible{outline:3px solid currentColor;outline-offset:3px}.calendar-reminder button + button{margin-block-start:.5rem}
+.word-count{color:#40345b;font-size:.9rem;font-weight:700;margin:.75rem 0 .35rem}.grid .mini{overflow-wrap:anywhere;min-height:44px}.grid .mini[aria-current="true"]{outline:2px solid #6741bc;outline-offset:-2px;background:#f3ecff}
 </style>
 </head>
 <body>
@@ -45,6 +46,7 @@
 <p id="gridEmpty" role="status" hidden>ما عندك كلمات للمراجعة الآن. جرّب اختبار الصور!</p>
 <label for="category">اختر مجموعة</label><select id="category"></select>
 <button id="practiceCategory" class="wide" type="button" hidden>اختبرني في هذه المجموعة</button>
+<p id="wordCount" role="status" class="word-count"></p>
 <div class="grid" id="wordGrid"></div>
 </section>
 <section class="panel" id="quizView" hidden aria-label="اختبار الصور">

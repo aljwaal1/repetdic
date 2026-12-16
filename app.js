@@ -157,14 +157,16 @@ function show(view, focus = false) {
 
 function buildGrid() {
   const grid = byId('wordGrid');
-  grid.replaceChildren();
+  const fragment = document.createDocumentFragment();
+  const category = byId('category').value;
+  let shown = 0;
   byId('category').disabled = gridReview;
-  byId('practiceCategory').hidden = gridReview || !byId('category').value;
+  byId('practiceCategory').hidden = gridReview || !category;
   byId('allWords').setAttribute('aria-pressed', String(!gridReview));
   byId('reviewWords').setAttribute('aria-pressed', String(gridReview));
   byId('gridEmpty').hidden = !gridReview || review.size > 0;
   words.forEach((w, j) => {
-    if (gridReview ? !review.has(w.en) : byId('category').value && w.cat !== byId('category').value) return;
+    if (gridReview ? !review.has(w.en) : category && w.cat !== category) return;
     const b = document.createElement('button');
     b.className = 'mini';
     if (j === index) b.setAttribute('aria-current','true');
@@ -176,8 +178,13 @@ function buildGrid() {
       b.append(span);
     }
     b.onclick = () => { index = j; render(); show('learn', true); };
-    grid.append(b);
+    fragment.append(b);
+    shown++;
   });
+  grid.replaceChildren(fragment);
+  const count = byId('wordCount');
+  const label = shown ? `عدد الكلمات المعروضة: ${shown}` : '';
+  if (count.textContent !== label) count.textContent = label;
 }
 function shuffle(xs) {
   const result = [...xs];
