@@ -28,14 +28,14 @@
 <section id="learnView" class="panel" aria-label="تعلّم كلمة">
 <div class="card-meta"><span id="catName"></span><span id="progressPill"></span></div>
 <progress id="position" aria-label="موضع الكلمة في الدروس"></progress>
-<div class="study" aria-live="polite">
+<div class="study" aria-live="polite" aria-atomic="true">
 <div class="art" id="bigPic" aria-hidden="true"></div>
 <p class="en" id="enWord" lang="en" dir="ltr"></p>
 <p class="ar" id="arWord"></p>
 </div>
 <div class="actions">
-<button class="voice" id="speakEn"><span aria-hidden="true">◖))</span> <span lang="en" dir="ltr">English</span></button>
-<button class="voice arabic" id="speakAr"><span aria-hidden="true">◖))</span> عربي</button>
+<button class="voice" id="speakEn" aria-label="انطق الكلمة بالإنجليزية"><span aria-hidden="true">◖))</span> <span lang="en" dir="ltr">English</span></button>
+<button class="voice arabic" id="speakAr" aria-label="انطق الكلمة بالعربية"><span aria-hidden="true">◖))</span> عربي</button>
 </div>
 <div class="actions advance"><button id="prev">→ السابق</button><button class="next" id="next">التالي ←</button></div>
 <p class="status" id="audioStatus" role="status"></p>
@@ -52,7 +52,7 @@
 <h2>أي صورة تطابق الكلمة؟</h2>
 <p id="quizScope" role="status"></p>
 <button id="quizAll" class="wide" type="button" hidden>العودة إلى جميع المجموعات</button>
-<p class="en" id="quizWord" lang="en" dir="ltr"></p>
+<p class="en" id="quizWord" lang="en" dir="ltr" aria-live="polite" aria-atomic="true"></p>
 <button class="voice wide" id="quizSpeak">🔊 اسمع الكلمة</button>
 <p class="status" id="quizAudioStatus" role="status"></p>
 <div class="choices" id="choices"></div>
