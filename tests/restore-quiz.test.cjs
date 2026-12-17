@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { test } = require('node:test');
 const vm = require('node:vm');
-const source = fs.readFileSync('words.js','utf8') + '\n' + fs.readFileSync('app.js','utf8');
+const source = fs.readFileSync('spaced.js','utf8') + '\n' + fs.readFileSync('words.js','utf8') + '\n' + fs.readFileSync('app.js','utf8');
 
 function load(data) {
   function element() { return {

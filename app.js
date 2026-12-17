@@ -26,6 +26,69 @@ let quizCategory = '';
 const quizStorageKey = 'repetdic.quiz.v1';
 const wordsByEnglish = new Map(words.map(w => [w.en, w]));
 
+const spacedKey = 'repetdic.spaced.v1';
+const spacedModel = globalThis.SpacedReview;
+let spacedCards = Object.create(null);
+try { spacedCards = spacedModel.validate(JSON.parse(localStorage.getItem(spacedKey)), wordsByEnglish); } catch {}
+let spacedWord = '';
+function saveSpaced() {
+  try { localStorage.setItem(spacedKey, JSON.stringify(spacedCards)); return true; }
+  catch { return false; }
+}
+function updateSpaced(){
+  const due = spacedModel.due(spacedCards);
+  byId('scheduledCount').textContent = due.length ? `كلمات مستحقة: ${due.length}` :
+    Object.keys(spacedCards).length ? 'لا توجد كلمات مستحقة الآن.' : 'جرّب اختبار الصور لتبدأ جدولة مراجعة كلماتك.';
+  byId('scheduledStart').disabled = !due.length;
+}
+function openSpaced(){
+  spacedWord = spacedModel.due(spacedCards)[0] || '';
+  const w = wordsByEnglish.get(spacedWord);
+  byId('scheduledCard').hidden = !w;
+  byId('scheduledRating').hidden = true;
+  byId('scheduledReveal').hidden = false;
+  byId('scheduledWord').textContent = w?.en || '';
+  byId('scheduledMeaning').textContent = w?.ar || '';
+  updateSpaced();
+  if(w) byId('scheduledReveal').focus();
+  else byId('scheduledCount').focus();
+}
+function rateSpaced(quality){
+  if(!spacedWord || byId('scheduledRating').hidden)return;
+  const key=spacedWord; spacedWord='';
+  spacedCards[key] = spacedModel.rate(spacedCards[key], quality);
+  const saved=saveSpaced();
+  openSpaced();
+  if(!saved)byId('scheduledCount').textContent += ' تعذّر حفظ الجدول على هذا الجهاز.';
+}
+function downloadSpaced(){
+  const url=URL.createObjectURL(new Blob([JSON.stringify({format:'repetdic-spaced-v1',cards:spacedCards},null,2)],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url; a.download='repetdic-review.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function importSpaced(event){
+  const input=event.currentTarget, file=input.files?.[0], status=byId('spacedImportStatus');
+  input.value='';
+  if(!file)return;
+  try{
+    if(file.size>262144)throw Error();
+    const data=JSON.parse(await file.text());
+    if(data?.format!=='repetdic-spaced-v1'||!data.cards||typeof data.cards!=='object'||Array.isArray(data.cards))throw Error();
+    const incoming=spacedModel.validate(data.cards,wordsByEnglish);
+    if(Object.keys(incoming).length!==Object.keys(data.cards).length)throw Error();
+    const previous=spacedCards;
+    spacedCards=Object.assign(Object.create(null),spacedCards);
+    let count=0;
+    for(const [key, card] of Object.entries(incoming)){
+      if(!spacedCards[key] || card.rated>spacedCards[key].rated){spacedCards[key]=card;count++;}
+    }
+    if(!saveSpaced()){spacedCards=previous; status.textContent='تعذّر حفظ الجدول المستورد على الجهاز.'; return;}
+    if(spacedWord)openSpaced();else updateSpaced();
+    status.textContent=`تم دمج ${count} من سجلات المراجعة.`;
+  }catch{status.textContent='الملف ليس نسخة صالحة من جدول المراجعة.';}
+}
 function readQuiz() {
   try {
     const saved = JSON.parse(localStorage.getItem(quizStorageKey));
@@ -248,6 +311,11 @@ function renderQuiz() {
 function selectAnswer(word) {
   if (settled || tried.has(word) || !answers.includes(word)) return;
   stopSpeech();
+  if (!tried.size && !spacedCards[question.en]) {
+    spacedCards[question.en] = spacedModel.rate(null, word === question ? 4 : 1);
+    saveSpaced();
+    updateSpaced();
+  }
   if (word === question) {
     settled = true;
     good++;
@@ -336,6 +404,18 @@ byId('focusReview').onclick = () => {
 };
 byId('quizReview').onclick = () => { gridReview = true; show('words', true); };
 byId('reminder').onsubmit = exportReminder;
+byId('scheduledCount').tabIndex=-1;
+byId('scheduledStart').onclick=openSpaced;
+byId('scheduledReveal').onclick=()=>{
+ byId('scheduledRating').hidden=false;
+ byId('scheduledReveal').hidden=true;
+ byId('scheduledGood').focus();
+};
+byId('scheduledAgain').onclick=()=>rateSpaced(1);
+byId('scheduledGood').onclick=()=>rateSpaced(4);
+byId('spacedExport').onclick=downloadSpaced;
+byId('spacedImport').onchange=importSpaced;
+updateSpaced();
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeech(); });
 window.addEventListener('pagehide', stopSpeech);
 render();
