@@ -55,3 +55,5 @@ summary{cursor:pointer;min-height:48px;align-content:center;color:#452485}
 .review-tabs button[aria-pressed=true]{background:#ded5ff;color:#2c1765;box-shadow:inset 0 0 0 2px #6750a4}
 #quizReview{margin-top:8px;background:#f1eaff;color:#2c1765}
 #gridEmpty{padding:8px;background:#f1eaff;color:#2c1765;border-radius:12px}
+
+#customDecks input:not([type=file]),#customDecks textarea,#deckPick{display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:44px;font:inherit;padding:.55em;border:1px solid #8293ac;border-radius:.65em;color:inherit;background:Canvas;margin:.25em 0 .8em}#customDecks textarea{resize:vertical}#customDecks [hidden]{display:none!important}#deckFront,#deckBack{overflow-wrap:anywhere}

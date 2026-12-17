@@ -14,6 +14,8 @@
 <script defer src="calendar-reminder.js"></script>
 <script defer src="spaced.js"></script>
 <script defer src="app.js"></script>
+<script defer src="custom-decks.js"></script>
+<script defer src="deck-ui.js"></script>
 <style>
 .calendar-reminder input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px}.calendar-reminder button{min-height:44px;min-width:0;max-width:100%}.calendar-reminder :focus-visible{outline:3px solid currentColor;outline-offset:3px}.calendar-reminder button + button{margin-block-start:.5rem}
 .word-count{color:#40345b;font-size:.9rem;font-weight:700;margin:.75rem 0 .35rem}.grid .mini{overflow-wrap:anywhere;min-height:44px}.grid .mini[aria-current="true"]{outline:2px solid #6741bc;outline-offset:-2px;background:#f3ecff}
@@ -76,6 +78,24 @@
 <p id="scheduledMeaning" class="ar"></p>
 <div class="actions"><button id="scheduledAgain" type="button">احتجت للمساعدة</button><button id="scheduledGood" type="button">تذكّرتها</button></div>
 </div>
+</div>
+</section>
+<section class="panel" id="customDecks" aria-labelledby="deckHeading">
+<h2 id="deckHeading">مجموعاتي الخاصة</h2>
+<details><summary>إضافة كلمات أو مجموعات</summary>
+<form id="deckForm"><label for="deckName">اسم المجموعة</label><input id="deckName" maxlength="50" required placeholder="مثال: كلمات الرحلة">
+<label for="deckPaste">بطاقة في كل سطر: الكلمة = المعنى</label><textarea id="deckPaste" rows="4" maxlength="150000" required placeholder="ticket = تذكرة"></textarea>
+<button type="submit" class="wide">إضافة البطاقات</button></form>
+<button id="deckExport" class="wide" type="button" disabled>تنزيل نسخة المجموعات والتقييمات</button>
+<label for="deckImport">دمج نسخة المجموعات (JSON)</label><input id="deckImport" type="file" accept=".json,application/json">
+</details>
+<p id="deckStatus" role="status"></p>
+<label for="deckPick">اختر مجموعة</label><select id="deckPick" disabled></select>
+<p id="deckOverview" role="status"></p><button id="deckBegin" class="wide" type="button" disabled>مراجعة المجموعة</button>
+<div id="deckStudy" hidden>
+<p id="deckFront" class="en" dir="auto"></p><button id="deckReveal" class="wide" type="button">أظهر المعنى</button>
+<div id="deckAnswer" hidden><p id="deckBack" class="ar" dir="auto"></p>
+<div class="actions"><button id="deckAgain" type="button">احتجت للمساعدة</button><button id="deckKnow" type="button">تذكّرتها</button></div></div>
 </div>
 </section>
 <details class="parents">
