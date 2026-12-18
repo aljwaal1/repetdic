@@ -33,7 +33,8 @@
  function start(){
   const deck=read()[selected],p=d.next(deck);$('deckStudy').hidden=!p;
   if(!p){card=null;render();return}
-  card={deck:selected,id:d.key(...p)};
+  const id=d.key(...p);
+  card={deck:selected,id,observed:JSON.stringify(deck.rated[id]??null)};
   $('deckFront').textContent=p[0];$('deckBack').textContent=p[1];
   $('deckAnswer').hidden=true;$('deckReveal').hidden=false;$('deckReveal').focus();
  }
@@ -42,7 +43,13 @@
  const grade=quality=>guarded(()=>{
   if(!card||$('deckAnswer').hidden)return;
   const state=read(),deck=state[card.deck];if(!deck)throw Error('المجموعة غير متاحة.');
-  write(d.grade(state,card.deck,card.id,s.rate(deck.rated[card.id],quality)));
+  const latest=deck.rated[card.id];
+  if(JSON.stringify(latest??null)!==card.observed){
+   card=null;render();start();
+   report('سُجّل تقييم أحدث لهذه البطاقة في نافذة أخرى أو عبر الاستيراد. احتفظنا به.');
+   return;
+  }
+  write(d.grade(state,card.deck,card.id,s.rate(latest,quality)));
   card=null;render();start();
  });
  $('deckKnow').onclick=grade(4);$('deckAgain').onclick=grade(1);
