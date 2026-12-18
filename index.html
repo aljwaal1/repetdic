@@ -20,15 +20,13 @@
 .calendar-reminder input{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:44px}.calendar-reminder button{min-height:44px;min-width:0;max-width:100%}.calendar-reminder :focus-visible{outline:3px solid currentColor;outline-offset:3px}.calendar-reminder button + button{margin-block-start:.5rem}
 .word-count{color:#40345b;font-size:.9rem;font-weight:700;margin:.75rem 0 .35rem}.grid .mini{overflow-wrap:anywhere;min-height:44px}.grid .mini[aria-current="true"]{outline:2px solid #6741bc;outline-offset:-2px;background:#f3ecff}
 </style>
+<link rel="stylesheet" href="./explapp-base.v1.css">
+<link rel="stylesheet" href="./explapp-ios.v1.css">
 </head>
-<body>
+<body class="explapp-shell">
 <main class="app">
 <header><span class="badge" aria-hidden="true">✦</span><div><h1>كلماتي الإنجليزية</h1><p>أسمع، أكرّر وألعب</p></div></header>
-<nav class="tabs" aria-label="أقسام التطبيق">
-<button type="button" data-view="learn" aria-current="page">تعلّم</button>
-<button type="button" data-view="words">الكلمات</button>
-<button type="button" data-view="quiz">الاختبار</button>
-</nav>
+
 <section id="learnView" class="panel" aria-label="تعلّم كلمة">
 <div class="card-meta"><span id="catName"></span><span id="progressPill"></span></div>
 <progress id="position" aria-label="موضع الكلمة في الدروس"></progress>
@@ -116,6 +114,11 @@
 <p id="reminderStatus" role="status"></p>
 </form>
 </details>
+<nav class="tabs explapp-bottom-bar" aria-label="أقسام التطبيق">
+<button type="button" data-view="learn" aria-current="page">تعلّم</button>
+<button type="button" data-view="words">الكلمات</button>
+<button type="button" data-view="quiz">الاختبار</button>
+</nav>
 </main>
 </body>
 </html>

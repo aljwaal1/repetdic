@@ -1,7 +1,7 @@
 'use strict';
 
-const CACHE = 'repetdic-shell-v11';
-const assets = ['./', './index.html', './style.css', './words.js', './app.js', './spaced.js', './custom-decks.js', './deck-ui.js', './calendar-reminder.js',
+const CACHE = 'repetdic-shell-v12-ios-foundation';
+const assets = ['./', './index.html', './style.css','./explapp-base.v1.css','./explapp-ios.v1.css', './words.js', './app.js', './spaced.js', './custom-decks.js', './deck-ui.js', './calendar-reminder.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const scope = self.registration.scope;
 const known = new Set(assets.map(path => new URL(path, scope).href));
