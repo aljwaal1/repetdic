@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'repetdic-shell-v13-ios-bilingual-search';
+const CACHE = 'repetdic-shell-v14-daily-rounds';
 const assets = ['./', './index.html', './style.css','./explapp-base.v1.css','./explapp-ios.v1.css', './words.js', './app.js', './word-search.js', './spaced.js', './custom-decks.js', './deck-ui.js', './calendar-reminder.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const scope = self.registration.scope;

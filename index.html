@@ -29,6 +29,7 @@
 <header><span class="badge" aria-hidden="true">✦</span><div><h1>كلماتي الإنجليزية</h1><p>أسمع، أكرّر وألعب</p></div></header>
 
 <section id="learnView" class="panel" aria-label="تعلّم كلمة">
+<button id="dailyReviewShortcut" class="wide" type="button">مراجعة اليوم</button>
 <div class="card-meta"><span id="catName"></span><span id="progressPill"></span></div>
 <progress id="position" aria-label="موضع الكلمة في الدروس"></progress>
 <div class="study" aria-live="polite" aria-atomic="true">
@@ -75,8 +76,10 @@
 <section class="panel" id="scheduledReviewPanel" aria-labelledby="scheduledReviewHeading">
 <h2 id="scheduledReviewHeading">مراجعة اليوم</h2>
 <p id="scheduledCount" role="status"></p>
+<p id="scheduledProgress" role="status"></p>
 <button id="scheduledStart" class="wide" type="button">ابدأ المراجعة</button>
 <div id="scheduledCard" hidden>
+<button id="scheduledPause" type="button">إيقاف الجولة مؤقتًا</button>
 <p class="en" id="scheduledWord" lang="en" dir="ltr"></p>
 <button id="scheduledReveal" class="wide" type="button">أظهر المعنى</button>
 <div id="scheduledRating" hidden>

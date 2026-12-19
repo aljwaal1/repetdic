@@ -63,3 +63,5 @@ summary{cursor:pointer;min-height:48px;align-content:center;color:#452485}
 #wordSearch{inline-size:100%;font:inherit;font-size:16px;padding:.55em .75em;border:1px solid #8293ac;border-radius:.65em;background:Canvas;color:CanvasText}
 #wordSearch:focus-visible,#clearWordSearch:focus-visible{outline:3px solid currentColor;outline-offset:2px}
 #wordSearchHelp{margin-block:.35rem .8rem}
+
+#dailyReviewShortcut{min-height:44px;margin-block-end:.75rem}#scheduledReviewPanel{scroll-margin-top:1rem}#scheduledPause{min-height:44px;margin-block-start:.5rem}#scheduledProgress:empty{display:none}

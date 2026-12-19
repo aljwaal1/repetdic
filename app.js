@@ -32,35 +32,79 @@ const spacedModel = globalThis.SpacedReview;
 let spacedCards = Object.create(null);
 try { spacedCards = spacedModel.validate(JSON.parse(localStorage.getItem(spacedKey)), wordsByEnglish); } catch {}
 let spacedWord = '';
+const dailyRoundSize=5;
+let reviewRound=null;
 function saveSpaced() {
   try { localStorage.setItem(spacedKey, JSON.stringify(spacedCards)); return true; }
   catch { return false; }
+}
+function reloadSpacedCards(){
+ try{
+  const stored=spacedModel.validate(JSON.parse(localStorage.getItem(spacedKey)),wordsByEnglish);
+  for(const [key, card] of Object.entries(stored)){
+   if(!spacedCards[key] || card.rated>spacedCards[key].rated)spacedCards[key]=card;
+  }
+ }catch{}
 }
 function updateSpaced(){
   const due = spacedModel.due(spacedCards);
   byId('scheduledCount').textContent = due.length ? `كلمات مستحقة: ${due.length}` :
     Object.keys(spacedCards).length ? 'لا توجد كلمات مستحقة الآن.' : 'جرّب اختبار الصور لتبدأ جدولة مراجعة كلماتك.';
-  byId('scheduledStart').disabled = !due.length;
+  byId('dailyReviewShortcut').textContent = due.length?`مراجعة اليوم · ${due.length} مستحقة`:'مراجعة اليوم';
+  const start=byId('scheduledStart');
+  const pending=reviewRound?.queue.length>0;
+  start.hidden=Boolean(spacedWord);
+  start.disabled=!due.length&&!pending;
+  start.textContent=pending?'استئناف الجولة':reviewRound?'ابدأ جولة أخرى':'ابدأ مراجعة 5 بطاقات أو أقل';
 }
 function openSpaced(){
-  spacedWord = spacedModel.due(spacedCards)[0] || '';
-  const w = wordsByEnglish.get(spacedWord);
-  byId('scheduledCard').hidden = !w;
-  byId('scheduledRating').hidden = true;
-  byId('scheduledReveal').hidden = false;
-  byId('scheduledWord').textContent = w?.en || '';
-  byId('scheduledMeaning').textContent = w?.ar || '';
+  reloadSpacedCards();
+  const now=Date.now();
+  if(!reviewRound||!reviewRound.queue.length){
+   const queue=spacedModel.due(spacedCards,now).slice(0,dailyRoundSize);
+   reviewRound={queue,completed:0,total:queue.length};
+  }
+  advanceSpaced();
+}
+function advanceSpaced(){
+  while(reviewRound.queue.length&&spacedCards[reviewRound.queue[0]]?.due>Date.now()){
+   reviewRound.queue.shift();
+   reviewRound.total--;
+  }
+  spacedWord=reviewRound.queue[0] || '';
+  const w=wordsByEnglish.get(spacedWord);
+  byId('scheduledCard').hidden=!w;
+  byId('scheduledRating').hidden=true;
+  byId('scheduledReveal').hidden=false;
+  byId('scheduledWord').textContent=w?.en || '';
+  byId('scheduledMeaning').textContent=w?.ar || '';
+  byId('scheduledProgress').textContent=w?`البطاقة ${reviewRound.completed+1} من ${reviewRound.total}`:
+   (reviewRound.completed?`أنهيت ${reviewRound.completed} بطاقات في هذه الجولة.`:'');
   updateSpaced();
-  if(w) byId('scheduledReveal').focus();
-  else byId('scheduledCount').focus();
+  if(w)byId('scheduledReveal').focus({preventScroll:true});
+  else if(!byId('scheduledStart').disabled)byId('scheduledStart').focus({preventScroll:true});
+  else byId('scheduledCount').focus({preventScroll:true});
 }
 function rateSpaced(quality){
   if(!spacedWord || byId('scheduledRating').hidden)return;
-  const key=spacedWord; spacedWord='';
-  spacedCards[key] = spacedModel.rate(spacedCards[key], quality);
-  const saved=saveSpaced();
-  openSpaced();
-  if(!saved)byId('scheduledCount').textContent += ' تعذّر حفظ الجدول على هذا الجهاز.';
+  const key=spacedWord;
+  reloadSpacedCards();
+  if(spacedCards[key]?.due>Date.now()){
+   advanceSpaced();
+   byId('scheduledCount').textContent += ' سبق تقييم البطاقة في نافذة أخرى.';
+   return;
+  }
+  const old=spacedCards[key];
+  spacedCards[key] = spacedModel.rate(old, quality);
+  if(!saveSpaced()){
+   if(old)spacedCards[key]=old;else delete spacedCards[key];
+   updateSpaced();
+   byId('scheduledCount').textContent += ' تعذّر الحفظ. يمكنك إعادة المحاولة.';
+   return;
+  }
+  reviewRound.queue.shift();
+  reviewRound.completed++;
+  advanceSpaced();
 }
 function downloadSpaced(){
   const url=URL.createObjectURL(new Blob([JSON.stringify({format:'repetdic-spaced-v1',cards:spacedCards},null,2)],{type:'application/json'}));
@@ -86,7 +130,7 @@ async function importSpaced(event){
       if(!spacedCards[key] || card.rated>spacedCards[key].rated){spacedCards[key]=card;count++;}
     }
     if(!saveSpaced()){spacedCards=previous; status.textContent='تعذّر حفظ الجدول المستورد على الجهاز.'; return;}
-    if(spacedWord)openSpaced();else updateSpaced();
+    if(spacedWord)advanceSpaced();else updateSpaced();
     status.textContent=`تم دمج ${count} من سجلات المراجعة.`;
   }catch{status.textContent='الملف ليس نسخة صالحة من جدول المراجعة.';}
 }
@@ -418,7 +462,21 @@ byId('focusReview').onclick = () => {
 byId('quizReview').onclick = () => { gridReview = true; show('words', true); };
 byId('reminder').onsubmit = exportReminder;
 byId('scheduledCount').tabIndex=-1;
+byId('dailyReviewShortcut').onclick=()=>{
+ const panel=byId('scheduledReviewPanel');
+ panel.scrollIntoView({block:'start'});
+ const target=spacedWord?byId('scheduledPause'):byId('scheduledStart').disabled?byId('scheduledCount'):byId('scheduledStart');
+ target.focus({preventScroll:true});
+};
 byId('scheduledStart').onclick=openSpaced;
+byId('scheduledPause').onclick=()=>{
+ if(!spacedWord)return;
+ spacedWord='';
+ byId('scheduledCard').hidden=true;
+ byId('scheduledProgress').textContent=`توقّفت عند ${reviewRound.completed} من ${reviewRound.total} بطاقات.`;
+ updateSpaced();
+ byId('scheduledStart').focus({preventScroll:true});
+};
 byId('scheduledReveal').onclick=()=>{
  byId('scheduledRating').hidden=false;
  byId('scheduledReveal').hidden=true;
