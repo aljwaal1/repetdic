@@ -23,6 +23,9 @@
 </style>
 <link rel="stylesheet" href="./explapp-base.v1.css">
 <link rel="stylesheet" href="./explapp-ios.v1.css">
+
+<link rel="stylesheet" href="./explapp-reminders.css">
+<script defer src="./explapp-reminders.js"></script>
 </head>
 <body class="explapp-shell">
 <main class="app">
@@ -115,6 +118,8 @@
 <label for="spacedImport">استيراد جدول المراجعة</label><input id="spacedImport" type="file" accept=".json,application/json">
 <p id="spacedImportStatus" role="status"></p>
 <h2>ذكّرني على الآيفون</h2>
+<button type="button" class="wide" data-explapp-reminder data-reminder-title="مراجعة كلماتي الإنجليزية">تذكير بالتقويم أو المنبّه</button>
+<details><summary>تصدير موعد للتقويم فقط</summary>
 <p id="calendarHelp">اختر الوقت، واترك التاريخ فارغًا للموعد القادم أو حدّد تاريخًا آخر. يفتح زر «أضف للتقويم» المشاركة إذا كانت مدعومة. أضف الموعد بنفسك وفعّل تنبيهات التقويم على الآيفون. هذا تذكير لمراجعة واحدة، ولا يتضمن كلماتك أو نتيجتك.</p>
 <form id="reminder" class="calendar-reminder">
 <div class="field"><label for="calendarDate">تاريخ البداية (اختياري)</label><input id="calendarDate" type="date" lang="en-US" dir="ltr" aria-describedby="calendarHelp"></div>
@@ -123,6 +128,7 @@
 <button type="submit" class="light" name="download" value="1">تنزيل ملف التقويم</button>
 <p id="reminderStatus" role="status"></p>
 </form>
+</details>
 </details>
 <nav class="tabs explapp-bottom-bar" aria-label="أقسام التطبيق">
 <button type="button" data-view="learn" aria-current="page">تعلّم</button>

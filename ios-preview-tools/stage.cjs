@@ -10,6 +10,8 @@ const PUBLIC=Object.freeze([
   "deck-ui.js",
   "explapp-base.v1.css",
   "explapp-ios.v1.css",
+  "explapp-reminders.css",
+  "explapp-reminders.js",
   "icon-192.png",
   "icon-512.png",
   "index.html",
