@@ -25,6 +25,7 @@ let reviewCompleted = false;
 let quizCategory = '';
 const quizStorageKey = 'repetdic.quiz.v1';
 const wordsByEnglish = new Map(words.map(w => [w.en, w]));
+const searchWords = globalThis.RepetdicWordSearch.createIndex(words);
 
 const spacedKey = 'repetdic.spaced.v1';
 const spacedModel = globalThis.SpacedReview;
@@ -222,14 +223,21 @@ function buildGrid() {
   const grid = byId('wordGrid');
   const fragment = document.createDocumentFragment();
   const category = byId('category').value;
-  let shown = 0;
+  const input = byId('wordSearch');
+  const query = input.value.trim();
+  const matches = searchWords(query, {category: gridReview ? '' : category, reviewKeys: gridReview ? review : null});
+  byId('clearWordSearch').disabled = !input.value;
   byId('category').disabled = gridReview;
   byId('practiceCategory').hidden = gridReview || !category;
   byId('allWords').setAttribute('aria-pressed', String(!gridReview));
   byId('reviewWords').setAttribute('aria-pressed', String(gridReview));
-  byId('gridEmpty').hidden = !gridReview || review.size > 0;
-  words.forEach((w, j) => {
-    if (gridReview ? !review.has(w.en) : category && w.cat !== category) return;
+  const empty = byId('gridEmpty');
+  empty.hidden = matches.length > 0;
+  if (!empty.hidden) empty.textContent = gridReview && !review.size
+    ? 'ما عندك كلمات للمراجعة الآن. جرّب اختبار الصور!'
+    : 'ما لقينا كلمات مطابقة. جرّب بحثًا أقصر أو اختر مجموعة أخرى.';
+  matches.forEach(j => {
+    const w = words[j];
     const b = document.createElement('button');
     b.className = 'mini';
     if (j === index) b.setAttribute('aria-current','true');
@@ -242,11 +250,10 @@ function buildGrid() {
     }
     b.onclick = () => { index = j; render(); show('learn', true); };
     fragment.append(b);
-    shown++;
   });
   grid.replaceChildren(fragment);
   const count = byId('wordCount');
-  const label = shown ? `عدد الكلمات المعروضة: ${shown}` : '';
+  const label = `عدد الكلمات المعروضة: ${matches.length}`;
   if (count.textContent !== label) count.textContent = label;
 }
 function shuffle(xs) {
@@ -378,6 +385,12 @@ document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => show(b
 byId('category').add(new Option('جميع الكلمات',''));
 for (const category of new Set(words.map(w => w.cat))) byId('category').add(new Option(category,category));
 byId('category').onchange = buildGrid;
+byId('wordSearch').addEventListener('input', event => { if (!event.isComposing) buildGrid(); });
+byId('wordSearch').addEventListener('compositionend', buildGrid);
+byId('wordSearch').addEventListener('keydown', event => {
+ if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); buildGrid(); event.currentTarget.blur(); }
+});
+byId('clearWordSearch').onclick = () => { const input=byId('wordSearch'); input.value=''; buildGrid(); input.focus(); };
 byId('practiceCategory').onclick = () => {
   const selected = byId('category').value;
   if (!selected || !words.some(w => w.cat === selected)) return;

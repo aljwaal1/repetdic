@@ -13,6 +13,7 @@
 <script defer src="words.js"></script>
 <script defer src="calendar-reminder.js"></script>
 <script defer src="spaced.js"></script>
+<script defer src="word-search.js"></script>
 <script defer src="app.js"></script>
 <script defer src="custom-decks.js"></script>
 <script defer src="deck-ui.js"></script>
@@ -44,7 +45,13 @@
 </section>
 <section class="panel" id="wordsView" hidden aria-label="قائمة الكلمات">
 <div class="review-tabs" aria-label="الكلمات المعروضة"><button type="button" aria-pressed="true" id="allWords">كل الكلمات</button><button type="button" aria-pressed="false" id="reviewWords">كلمات أراجعها</button></div>
-<p id="gridEmpty" role="status" hidden>ما عندك كلمات للمراجعة الآن. جرّب اختبار الصور!</p>
+<label for="wordSearch">ابحث عن كلمة</label>
+<div class="word-search-row">
+<input id="wordSearch" type="search" dir="auto" maxlength="100" enterkeyhint="search" autocomplete="off" placeholder="مثال: apple أو تفاحة" aria-controls="wordGrid" aria-describedby="wordSearchHelp">
+<button id="clearWordSearch" type="button" disabled>مسح</button>
+</div>
+<p id="wordSearchHelp" class="status">ابحث بالعربي أو الإنجليزي. ينطبق البحث على القائمة المعروضة.</p>
+<p id="gridEmpty" hidden></p>
 <label for="category">اختر مجموعة</label><select id="category"></select>
 <button id="practiceCategory" class="wide" type="button" hidden>اختبرني في هذه المجموعة</button>
 <p id="wordCount" role="status" class="word-count"></p>

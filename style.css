@@ -57,3 +57,9 @@ summary{cursor:pointer;min-height:48px;align-content:center;color:#452485}
 #gridEmpty{padding:8px;background:#f1eaff;color:#2c1765;border-radius:12px}
 
 #customDecks input:not([type=file]),#customDecks textarea,#deckPick{display:block;width:100%;max-width:100%;box-sizing:border-box;min-height:44px;font:inherit;padding:.55em;border:1px solid #8293ac;border-radius:.65em;color:inherit;background:Canvas;margin:.25em 0 .8em}#customDecks textarea{resize:vertical}#customDecks [hidden]{display:none!important}#deckFront,#deckBack{overflow-wrap:anywhere}
+
+.word-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#wordSearch,#clearWordSearch{box-sizing:border-box;min-height:44px;min-width:0}
+#wordSearch{inline-size:100%;font:inherit;font-size:16px;padding:.55em .75em;border:1px solid #8293ac;border-radius:.65em;background:Canvas;color:CanvasText}
+#wordSearch:focus-visible,#clearWordSearch:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+#wordSearchHelp{margin-block:.35rem .8rem}

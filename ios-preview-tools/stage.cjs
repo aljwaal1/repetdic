@@ -17,6 +17,7 @@ const PUBLIC=Object.freeze([
   "spaced.js",
   "style.css",
   "sw.js",
+  "word-search.js",
   "words.js"
 ]);
 
